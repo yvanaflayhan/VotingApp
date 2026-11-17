@@ -28,15 +28,15 @@ namespace Voting_app.Models
         public bool IsActive {get; set;} = true;
 
         //user who created this poll
-        public string CreatorId {get; set;} = string.Empty;
+        public long CreatorId {get; set;}
         public ApplicationUser? Creator {get; set;}
 
         public ICollection<Choice> Choices {get; set;} = new List<Choice>();//one poll has a list of choices 
 
     }
-    public enum PollType
+    public enum PollType : short
     {
-        Community,
-        Awards
+        Community = 0,
+        Awards = 1
     }
 }

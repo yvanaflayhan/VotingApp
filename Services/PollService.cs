@@ -9,19 +9,19 @@ namespace Voting_app.Services
     {
         Task<DataTableResponse<PollListItem>> GetListAsync(
             PollTableRequest request,
-            string? userId
+            long? userId
         );
-        Task<PollDetailsViewModel?> GetDetailsAsync(int id, string? userId, bool isAdmin);
+        Task<PollDetailsViewModel?> GetDetailsAsync(int id, long? userId, bool isAdmin);
 
-        Task<ServiceResult> CreateAsync(CreatePollViewModel model, string userId, bool isAdmin);
+        Task<ServiceResult> CreateAsync(CreatePollViewModel model, long userId, bool isAdmin);
 
         Task<(ServiceResult Result, EditPollViewModel? Model)> GetForEditAsync(
             int id,
-            string userId
+            long userId
         );
-        Task<ServiceResult> UpdateAsync(EditPollViewModel model, string userId, bool formIsValid);
+        Task<ServiceResult> UpdateAsync(EditPollViewModel model, long userId, bool formIsValid);
 
-        Task<ServiceResult> DeleteAsync(int id, string userId, bool isAdmin);
+        Task<ServiceResult> DeleteAsync(int id, long userId, bool isAdmin);
     }
 
     public class PollService : IPollService
@@ -52,7 +52,7 @@ namespace Voting_app.Services
 
         public async Task<DataTableResponse<PollListItem>> GetListAsync(
             PollTableRequest request,
-            string? userId
+            long? userId
         )
         {
             var now = DateTime.UtcNow;
@@ -104,7 +104,7 @@ namespace Voting_app.Services
         // Everybody can open the details. Only the admin can see inactive polls.
         public async Task<PollDetailsViewModel?> GetDetailsAsync(
             int id,
-            string? userId,
+            long? userId,
             bool isAdmin
         )
         {
@@ -150,7 +150,7 @@ namespace Voting_app.Services
 
         public async Task<(ServiceResult Result, EditPollViewModel? Model)> GetForEditAsync(
             int id,
-            string userId
+            long userId
         )
         {
             var poll = await _db.Polls.Include(p => p.Choices).FirstOrDefaultAsync(p => p.Id == id);
@@ -177,7 +177,7 @@ namespace Voting_app.Services
 
         public async Task<ServiceResult> CreateAsync(
             CreatePollViewModel model,
-            string userId,
+            long userId,
             bool isAdmin
         )
         {
@@ -251,7 +251,7 @@ namespace Voting_app.Services
 
         public async Task<ServiceResult> UpdateAsync(
             EditPollViewModel model,
-            string userId,
+            long userId,
             bool formIsValid
         )
         {
@@ -355,7 +355,7 @@ namespace Voting_app.Services
             return ServiceResult.Ok($"Poll \"{poll.Title}\" was updated.");
         }
 
-        public async Task<ServiceResult> DeleteAsync(int id, string userId, bool isAdmin)
+        public async Task<ServiceResult> DeleteAsync(int id, long userId, bool isAdmin)
         {
             var poll = await _db.Polls.Include(p => p.Choices).FirstOrDefaultAsync(p => p.Id == id);
             if (poll == null)
@@ -390,7 +390,7 @@ namespace Voting_app.Services
         private static PollListItem ToListItem(
             Poll poll,
             DateTime now,
-            string? userId,
+            long? userId,
             Dictionary<int, int> votesByChoice,
             Dictionary<int, int> myVotes
         )

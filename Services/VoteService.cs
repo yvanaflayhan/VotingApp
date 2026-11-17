@@ -15,7 +15,7 @@ namespace Voting_app.Services
 
     public interface IVoteService
     {
-        Task<VoteResult> VoteAsync(int pollId, int choiceId, string userId, bool isAdmin);
+        Task<VoteResult> VoteAsync(int pollId, int choiceId, long userId, bool isAdmin);
     }
 
     public class VoteService : IVoteService
@@ -32,7 +32,7 @@ namespace Voting_app.Services
         public async Task<VoteResult> VoteAsync(
             int pollId,
             int choiceId,
-            string userId,
+            long userId,
             bool isAdmin
         )
         {

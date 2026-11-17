@@ -10,7 +10,7 @@ public interface IResultsService
     Task<PagedResult<PollResultItem>> GetFinishedAsync(
         ResultsRequest request,
         DateTime nowUtc,
-        string? userId,
+        long? userId,
         bool isAdmin
     );
 }
@@ -26,7 +26,7 @@ public class ResultsService : IResultsService
     public async Task<PagedResult<PollResultItem>> GetFinishedAsync(
         ResultsRequest request,
         DateTime nowUtc,
-        string? userId,
+        long? userId,
         bool isAdmin
     )
     {
