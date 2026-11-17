@@ -18,10 +18,20 @@ namespace Voting_app.Data
         {
             base.OnModelCreating(builder);
 
-            // Poll.Type is a smallint. The database only accepts the two real values.
-            builder
-                .Entity<Poll>()
-                .ToTable(t => t.HasCheckConstraint("CK_Polls_Type", "\"Type\" IN (0, 1)"));
+            builder.Entity<Poll>(e =>
+            {
+                e.ToTable(t =>
+                {
+                    // Poll.Type is a smallint. The database only accepts the two real values.
+                    t.HasCheckConstraint("CK_Polls_Type", "\"Type\" IN (0, 1)");
+
+                    // A poll must end after it starts
+                    t.HasCheckConstraint("CK_Polls_Dates", "\"EndDate\" > \"StartDate\"");
+                });
+
+                // The Results page filters on these two columns
+                e.HasIndex(p => new { p.IsActive, p.EndDate });
+            });
 
             //User can vote once in each poll
             builder.Entity<Vote>().HasIndex(v => new { v.UserId, v.PollId }).IsUnique(); //if two vote the database rejected
