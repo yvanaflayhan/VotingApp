@@ -33,16 +33,22 @@ namespace Voting_app.Data
                 e.HasIndex(p => new { p.IsActive, p.EndDate });
             });
 
-            //User can vote once in each poll
-            builder.Entity<Vote>().HasIndex(v => new { v.UserId, v.PollId }).IsUnique(); //if two vote the database rejected
+            // A unique pair (Id, PollId): it exists only so that Votes can point to it
+            builder.Entity<Choice>().HasAlternateKey(c => new { c.Id, c.PollId });
 
-            //Prevent deleting a choice while votes reference it
-            builder
-                .Entity<Vote>()
-                .HasOne(v => v.Choice)
-                .WithMany()
-                .HasForeignKey(v => v.ChoiceId)
-                .OnDelete(DeleteBehavior.Restrict);
+            builder.Entity<Vote>(e =>
+            {
+                // A user can vote once in each poll (if two votes arrive, the database rejects one)
+                e.HasIndex(v => new { v.UserId, v.PollId }).IsUnique();
+
+                // The choice must belong to the same poll as the vote.
+                // Restrict: a choice cannot be deleted while votes reference it.
+                e.HasOne(v => v.Choice)
+                    .WithMany()
+                    .HasForeignKey(v => new { v.ChoiceId, v.PollId })
+                    .HasPrincipalKey(c => new { c.Id, c.PollId })
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
         }
     }
 }
