@@ -12,17 +12,13 @@ namespace Voting_app.Models
         [StringLength(1000)]
         public string Description {get; set;} = string.Empty;
 
-        [Required]
         public PollType Type {get; set;}
 
         [StringLength(300)]
         public string? ImagePath { get; set; }
 
         public DateTime CreatedAt {get; set;} = DateTime.UtcNow;
-
-        [Required]
         public DateTime StartDate {get; set;} = DateTime.UtcNow;
-        [Required]
         public DateTime EndDate {get; set;}
 
         public bool IsActive {get; set;} = true;
