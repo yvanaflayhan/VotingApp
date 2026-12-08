@@ -1,0 +1,8 @@
+@model (string Title, string CanvasId)
+
+<div class="dash-card">
+    <h2 class="dash-card-title">@Model.Title</h2>
+    <div class="dash-chart">
+        <canvas id="@Model.CanvasId"></canvas>
+    </div>
+</div>

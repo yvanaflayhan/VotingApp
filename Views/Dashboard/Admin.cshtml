@@ -1,0 +1,64 @@
+@model AdminDashboard
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="dash-head">
+    <h1>Dashboard</h1>
+    <span class="stat-chip">Admin overview</span>
+</div>
+
+<div class="stat-grid">
+    <partial name="_StatCard" model='("Users", Model.TotalUsers, Url.Action("Users", "Admin"))' />
+    <partial name="_StatCard" model='("Admins", Model.TotalAdmins, (string?)null)' />
+    <partial name="_StatCard" model='("Polls", Model.TotalPolls, (string?)null)' />
+    <partial name="_StatCard" model='("Votes", Model.TotalVotes, (string?)null)' />
+</div>
+
+<div class="stat-grid">
+    <partial name="_StatCard" model='("Open polls", Model.OpenPolls, (string?)null)' />
+    <partial name="_StatCard" model='("Finished polls", Model.FinishedPolls, (string?)null)' />
+    <partial name="_StatCard" model='("Upcoming polls", Model.UpcomingPolls, (string?)null)' />
+</div>
+
+<div class="dash-grid">
+    <div class="dash-wide">
+        <partial name="_ChartBox" model='("Votes per day (last 30 days)", "chartVotesPerDay")' />
+    </div>
+    <partial name="_ChartBox" model='("Top open polls by votes", "chartTopPolls")' />
+    <partial name="_ChartBox" model='("Most active voters (last 30 days)", "chartTopVoters")' />
+    <partial name="_ChartBox" model='("New users per week", "chartNewUsers")' />
+
+    <div class="dash-card">
+        <h2 class="dash-card-title">Polls ending soon</h2>
+        @if (Model.EndingSoon.Count == 0)
+        {
+            <p class="dash-empty">No open polls right now.</p>
+        }
+        else
+        {
+            <ul class="dash-list">
+                @foreach (var p in Model.EndingSoon)
+                {
+                    <li>
+                        <a asp-controller="Polls" asp-action="Details" asp-route-id="@p.Id">@p.Title</a>
+                        <span class="dash-meta">@p.Votes votes · ends @p.EndDate.ToString("MMM d")</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        // The numbers of the charts: only the server knows them. dashboard.js reads them from here.
+        window.DashboardPage = {
+            votesPerDay: @Json.Serialize(Model.VotesPerDay),
+            topPolls: @Json.Serialize(Model.TopPolls),
+            topVoters: @Json.Serialize(Model.TopVoters),
+            newUsers: @Json.Serialize(Model.NewUsersPerWeek)
+                    };
+    </script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

@@ -42,6 +42,7 @@ builder.Services.AddScoped<IPollService, PollService>();
 builder.Services.AddScoped<IVoteService, VoteService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IResultsService, ResultsService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 #endregion
 
