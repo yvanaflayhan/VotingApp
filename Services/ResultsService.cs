@@ -30,29 +30,38 @@ public class ResultsService : IResultsService
         bool isAdmin
     )
     {
-        //Finished polls of the last KeepDays days, optionally of one type
+        // 1) What this person is ALLOWED to see. The filters below can only narrow it down.
         var since = nowUtc.AddDays(-ResultsRules.KeepDays);
-        var finished = _db.Polls.Where(p => p.IsActive && p.EndDate <= nowUtc && p.EndDate > since);
-        if (request.Type != null)
-            finished = finished.Where(p => p.Type == request.Type);
+        var allowed = _db.Polls.Where(p => p.IsActive && p.EndDate <= nowUtc && p.EndDate > since);
 
-        // Who can see what: the admin sees all, a user only the Community polls they voted in, a guest nothing
+        // The admin sees all, a user only the Community polls they voted in, a guest nothing
         if (!isAdmin)
         {
-            finished = finished.Where(p => p.Type == PollType.Community);
+            allowed = allowed.Where(p => p.Type == PollType.Community);
 
-            finished =
+            allowed =
                 userId == null
-                    ? finished.Where(p => false)
-                    : finished.Where(p =>
+                    ? allowed.Where(p => false)
+                    : allowed.Where(p =>
                         _db.Votes.Any(v => v.PollId == p.Id && v.UserId == userId)
                     );
         }
 
-        var total = await finished.CountAsync();
+        var total = await allowed.CountAsync();
 
-        //Search on the title
-        var filteredQuery = finished;
+        // 2) The filters the person chose
+        var filteredQuery = allowed;
+
+        if (request.Type != null)
+            filteredQuery = filteredQuery.Where(p => p.Type == request.Type);
+
+        // Only the periods we offer are accepted. Anything else means "everything allowed".
+        if (request.Days is { } days && ResultsRules.Periods.Contains(days))
+        {
+            var from = nowUtc.AddDays(-days);
+            filteredQuery = filteredQuery.Where(p => p.EndDate > from);
+        }
+
         if (!string.IsNullOrWhiteSpace(request.SearchPattern))
             filteredQuery = filteredQuery.Where(p =>
                 EF.Functions.ILike(p.Title, request.SearchPattern)
@@ -60,17 +69,28 @@ public class ResultsService : IResultsService
 
         var filtered = await filteredQuery.CountAsync();
 
-        //The polls of this page (with their choices), newest ending first
-        var page = await filteredQuery
-            .OrderByDescending(p => p.EndDate)
-            .ThenBy(p => p.Id)
+        // 3) The order. Votes are counted by the database, so the sort works on ALL the polls, not only this page.
+        IOrderedQueryable<Poll> ordered = request.Sort switch
+        {
+            ResultsSort.MostVotes => filteredQuery
+                .OrderByDescending(p => _db.Votes.Count(v => v.PollId == p.Id))
+                .ThenByDescending(p => p.EndDate),
+            ResultsSort.FewestVotes => filteredQuery
+                .OrderBy(p => _db.Votes.Count(v => v.PollId == p.Id))
+                .ThenByDescending(p => p.EndDate),
+            _ => filteredQuery.OrderByDescending(p => p.EndDate),
+        };
+
+        // 4) The polls of this page (with their choices)
+        var page = await ordered
+            .ThenBy(p => p.Id) // a stable order, needed for paging
             .Skip(request.SafeStart)
             .Take(request.SafeLength)
             .Include(p => p.Choices)
             .AsNoTracking()
             .ToListAsync();
 
-        //Votes per choice for ALL the polls of this page: one query
+        // Votes per choice for ALL the polls of this page: one query
         var counts = await _db.Votes.CountByChoiceAsync(page.Select(p => p.Id).ToList());
 
         return new PagedResult<PollResultItem>(
