@@ -28,7 +28,7 @@ namespace Voting_app.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChangeRole(string userId, string role)
+        public async Task<IActionResult> ChangeRole(long userId, string role)
         {
             if (role != Roles.Admin && role != Roles.User)
                 return BadRequest();

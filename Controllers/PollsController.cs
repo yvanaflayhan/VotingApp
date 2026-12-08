@@ -20,7 +20,6 @@ namespace Voting_app.Controllers
 
         #region Public actions
 
-
         public IActionResult Community() => ShowPolls(PollType.Community);
 
         public IActionResult Awards() => ShowPolls(PollType.Awards);
@@ -51,6 +50,7 @@ namespace Voting_app.Controllers
         }
 
         [HttpPost] // The data of the Results page: finished polls with their winners (called by DataTables)
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResultsList([FromForm] ResultsRequest request)
         {
             var page = await _results.GetFinishedAsync(
@@ -82,7 +82,7 @@ namespace Voting_app.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Vote(int pollId, int choiceId) =>
-            ToJson(await _votes.VoteAsync(pollId, choiceId, CurrentUserId!, IsAdmin));
+            ToJson(await _votes.VoteAsync(pollId, choiceId, RequiredUserId, IsAdmin));
 
         //Create
         [Authorize]
@@ -102,7 +102,7 @@ namespace Voting_app.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            var result = await _polls.CreateAsync(model, CurrentUserId!, IsAdmin);
+            var result = await _polls.CreateAsync(model, RequiredUserId, IsAdmin);
             if (!result.Success)
             {
                 AddErrors(result);
@@ -117,7 +117,7 @@ namespace Voting_app.Controllers
         [Authorize]
         public async Task<IActionResult> Edit(int id)
         {
-            var (result, model) = await _polls.GetForEditAsync(id, CurrentUserId!);
+            var (result, model) = await _polls.GetForEditAsync(id, RequiredUserId);
 
             return result.Status switch
             {
@@ -133,7 +133,7 @@ namespace Voting_app.Controllers
         [RequestSizeLimit(25_000_000)]
         public async Task<IActionResult> Edit(EditPollViewModel model)
         {
-            var result = await _polls.UpdateAsync(model, CurrentUserId!, ModelState.IsValid);
+            var result = await _polls.UpdateAsync(model, RequiredUserId, ModelState.IsValid);
 
             if (result.Status == ResultStatus.NotFound)
                 return NotFound();
@@ -150,12 +150,11 @@ namespace Voting_app.Controllers
         }
 
         //Delete: the admin any poll, a user only their own
-
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id) =>
-            ToJson(await _polls.DeleteAsync(id, CurrentUserId!, IsAdmin));
+            ToJson(await _polls.DeleteAsync(id, RequiredUserId, IsAdmin));
 
         #endregion
 

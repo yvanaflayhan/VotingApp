@@ -13,7 +13,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 );
 
 builder
-    .Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+    .Services.AddIdentity<ApplicationUser, IdentityRole<long>>(options =>
     {
         options.SignIn.RequireConfirmedAccount = false;
     })

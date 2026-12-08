@@ -6,8 +6,14 @@ namespace Voting_app.Controllers
 {
     public abstract class BaseController : Controller
     {
-        protected string? CurrentUserId => User.GetUserId();
+        protected long? CurrentUserId => User.GetUserId();
+
+        // For the actions with [Authorize]: the user is always logged in there
+        protected long RequiredUserId =>
+            CurrentUserId
+            ?? throw new InvalidOperationException("This action needs a logged-in user.");
         protected bool IsAdmin => User.IsAdmin();
+
         protected void AddErrors(ServiceResult result)
         {
             foreach (var error in result.Errors)
