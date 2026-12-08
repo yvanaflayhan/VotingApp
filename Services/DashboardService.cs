@@ -26,11 +26,9 @@ namespace Voting_app.Services
 
         public async Task<AdminDashboard> GetAdminAsync(DateTime nowUtc)
         {
+            // Polls switched off (IsActive = false) are not counted
             var polls = _db.Polls.AsNoTracking().Where(p => p.IsActive);
             var votes = _db.Votes.AsNoTracking().Where(v => v.Poll!.IsActive);
-
-            var community = await polls.CountAsync(p => p.Type == PollType.Community);
-            var awards = await polls.CountAsync(p => p.Type == PollType.Awards);
 
             return new AdminDashboard
             {
@@ -38,22 +36,34 @@ namespace Voting_app.Services
                 TotalAdmins = await _db.UserRoles.CountAsync(ur =>
                     _db.Roles.Any(r => r.Id == ur.RoleId && r.Name == Roles.Admin)
                 ),
-                TotalPolls = community + awards,
+                TotalPolls = await polls.CountAsync(),
                 TotalVotes = await votes.CountAsync(),
                 OpenPolls = await polls.CountAsync(IsOpen(nowUtc)),
+                FinishedPolls = await polls.CountAsync(IsFinished(nowUtc)),
+                UpcomingPolls = await polls.CountAsync(IsUpcoming(nowUtc)),
                 VotesPerDay = await VotesPerDayAsync(votes, nowUtc),
                 TopPolls = await TopPollsAsync(votes),
-                ByType = new ChartSeries(
-                    new List<string> { "Community", "Awards" },
-                    new List<int> { community, awards }
-                ),
-                ByStatus = await StatusAsync(polls, nowUtc),
+                TopVoters = await TopVotersAsync(votes),
+                NewUsersPerWeek = await NewUsersPerWeekAsync(nowUtc),
+                EndingSoon = await polls
+                    .Where(IsOpen(nowUtc))
+                    .OrderBy(p => p.EndDate) // the ones ending first come first
+                    .Take(DashboardRules.EndingSoonSize)
+                    .Select(p => new EndingPoll
+                    {
+                        Id = p.Id,
+                        Title = p.Title,
+                        Type = p.Type.ToString(),
+                        EndDate = p.EndDate,
+                        Votes = _db.Votes.Count(v => v.PollId == p.Id),
+                    })
+                    .ToListAsync(),
             };
         }
 
         #endregion
 
-        #region User
+        #region User (used later, for the user dashboard)
 
         public async Task<UserDashboard> GetUserAsync(long userId, DateTime nowUtc)
         {
@@ -80,7 +90,7 @@ namespace Voting_app.Services
                 VotesPerMyPoll = await TopPollsAsync(votesOnMine),
                 MyPollsByStatus = await StatusAsync(myPolls, nowUtc),
                 WaitingList = await waiting
-                    .OrderBy(p => p.EndDate) // the ones ending soon come first
+                    .OrderBy(p => p.EndDate)
                     .Take(DashboardRules.WaitingListSize)
                     .Select(p => new WaitingPoll
                     {
@@ -97,7 +107,7 @@ namespace Voting_app.Services
 
         #region Shared pieces
 
-        // The three states of a poll, written once (the same rule as the poll cards)
+        // The three states of a poll, written once
         private static Expression<Func<Poll, bool>> IsOpen(DateTime now) =>
             p => p.StartDate <= now && p.EndDate > now;
 
@@ -163,6 +173,52 @@ namespace Voting_app.Services
             );
         }
 
+        // The users who voted the most, biggest first
+        private static async Task<ChartSeries> TopVotersAsync(IQueryable<Vote> votes)
+        {
+            var top = await votes
+                .GroupBy(v => new { v.UserId, v.User!.UserName })
+                .Select(g => new { g.Key.UserName, Count = g.Count() })
+                .OrderByDescending(x => x.Count)
+                .ThenBy(x => x.UserName)
+                .Take(DashboardRules.TopVoters)
+                .ToListAsync();
+
+            return new ChartSeries(
+                top.Select(x => x.UserName ?? "").ToList(),
+                top.Select(x => x.Count).ToList()
+            );
+        }
+
         #endregion
+
+        // New accounts per week, for the last N weeks
+        private async Task<ChartSeries> NewUsersPerWeekAsync(DateTime nowUtc)
+        {
+            var weeks = DashboardRules.ChartWeeks;
+            var first = nowUtc.Date.AddDays(-(7 * weeks - 1));
+
+            // Only the dates come from the database, the weeks are counted here
+            var created = await _db
+                .Users.AsNoTracking()
+                .Where(u => u.CreatedAt >= first)
+                .Select(u => u.CreatedAt)
+                .ToListAsync();
+
+            var values = new int[weeks];
+            foreach (var date in created)
+            {
+                var week = (int)((date.Date - first).TotalDays / 7);
+                if (week >= 0 && week < weeks)
+                    values[week]++;
+            }
+
+            var labels = Enumerable
+                .Range(0, weeks)
+                .Select(i => first.AddDays(7 * i).ToString("MMM d", CultureInfo.InvariantCulture))
+                .ToList();
+
+            return new ChartSeries(labels, values.ToList());
+        }
     }
 }
