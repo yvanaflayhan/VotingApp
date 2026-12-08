@@ -49,3 +49,16 @@
         }
     </div>
 </div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        // The numbers of the charts: only the server knows them. dashboard.js reads them from here.
+        window.DashboardPage = {
+            votesPerDay: @Json.Serialize(Model.VotesPerDay),
+            topPolls: @Json.Serialize(Model.TopPolls),
+            topVoters: @Json.Serialize(Model.TopVoters),
+            newUsers: @Json.Serialize(Model.NewUsersPerWeek)
+                };
+    </script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}
