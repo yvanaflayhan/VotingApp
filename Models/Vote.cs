@@ -7,8 +7,7 @@ namespace Voting_app.Models
         public int Id {get; set;}
 
         //user who voted 
-        [Required]
-        public string UserId {get; set;} = string.Empty;
+        public long UserId {get; set;}
         public ApplicationUser? User {get; set;}
 
         //poll being voted in 

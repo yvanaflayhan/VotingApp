@@ -8,8 +8,8 @@ namespace Voting_app.Services
 {
     public interface IUserService
     {
-        Task<UsersTableResponse> GetListAsync(DataTableRequest request, string? currentUserId);
-        Task<ServiceResult> ChangeRoleAsync(string userId, string role, string? currentUserId);
+        Task<UsersTableResponse> GetListAsync(DataTableRequest request, long? currentUserId);
+        Task<ServiceResult> ChangeRoleAsync(long userId, string role, long? currentUserId);
     }
 
     public class UserService : IUserService
@@ -23,7 +23,7 @@ namespace Voting_app.Services
 
         public async Task<UsersTableResponse> GetListAsync(
             DataTableRequest request,
-            string? currentUserId
+            long? currentUserId
         )
         {
             var query = _userManager.Users.AsNoTracking();
@@ -71,12 +71,13 @@ namespace Voting_app.Services
         }
 
         public async Task<ServiceResult> ChangeRoleAsync(
-            string userId,
+            long userId,
             string role,
-            string? currentUserId
+            long? currentUserId
         )
         {
-            var user = await _userManager.FindByIdAsync(userId);
+            // UserManager always takes the id as text, even when the key is a long
+            var user = await _userManager.FindByIdAsync(userId.ToString());
             if (user == null)
                 return ServiceResult.NotFound("This user no longer exists.");
 
