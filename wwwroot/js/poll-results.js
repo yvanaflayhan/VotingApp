@@ -3,7 +3,7 @@
     const { esc, formatDate, firstLetter, display, growBars } = App;
     const cfg = window.ResultsPage;
 
-    const PAGE_SIZE = 4;
+    const DEFAULT_PAGE_SIZE = 4;                 // the same value as the selected option in the page
     const MAX_OPTIONS_SHOWN = 6;
     const CARDS_DOM = 'rt<"d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4"ip>';
 
@@ -77,24 +77,49 @@
 
     const table = App.createTable('#resultsTable', {
         url: cfg.urls.list,
-        pageLength: PAGE_SIZE,
+        pageLength: DEFAULT_PAGE_SIZE,
         dom: CARDS_DOM,
-        extraData: () => ({ type }),
+
+        // Everything the server needs to filter and sort. Sent with every request.
+        extraData: () => ({
+            type,
+            days: $('#filterDays').val(),
+            sort: $('#filterSort').val()
+        }),
+
         language: {
             emptyTable: cfg.emptyText,
             zeroRecords: 'No results found.',
-            infoEmpty: 'No results'
+            infoEmpty: 'No results',
+            info: 'Showing _START_ to _END_ of _TOTAL_ polls',
+            infoFiltered: '(from _MAX_ in total)'
         },
-        onData: json => $('#resultsChip').text(`${json.recordsTotal} finished polls`),
+
+        // Total = everything allowed. Filtered = what is left after the filters.
+        onData: json => {
+            const text = json.recordsFiltered === json.recordsTotal
+                ? `${json.recordsTotal} finished polls`
+                : `${json.recordsFiltered} of ${json.recordsTotal} finished polls`;
+            $('#resultsChip').text(text);
+        },
+
         columns: [{ title: '', data: 'id', render: display(cardHtml) }],
         drawCallback: () => growBars(document.getElementById('resultsTable'))
     });
 
+    //The filters: a new filter means a new request, and the first page again
 
     $('#resultTabs').on('click', 'button', function () {
         type = this.dataset.type;
         $('#resultTabs .nav-link').removeClass('active');
         this.classList.add('active');
         table.ajax.reload();                         // back to page 1
+    });
+
+    $('#filterDays, #filterSort').on('change', () => table.ajax.reload());   // back to page 1
+
+    // The page size is pagination, not a filter: only the length changes
+    $('#filterPageSize').on('change', function () {
+        table.page.len(Number(this.value)).draw();
     });
 })();

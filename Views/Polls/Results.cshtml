@@ -34,10 +34,38 @@
         <li class="nav-item"><button type="button" class="nav-link" data-type="Community">Community</button></li>
         <li class="nav-item"><button type="button" class="nav-link" data-type="Awards">Awards</button></li>
     </ul>
-    
 }
 
-
+@if (isAuth)
+{
+    <div class="result-filters">
+        <div>
+            <label for="filterDays">Period</label>
+            <select id="filterDays" class="form-select form-select-sm d-inline-block">
+                @foreach (var d in ResultsRules.Periods.OrderBy(x => x))
+                {
+                    <option value="@d" selected="@(d == ResultsRules.KeepDays)">Last @d days</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="filterSort">Sort by</label>
+            <select id="filterSort" class="form-select form-select-sm d-inline-block">
+                <option value="Newest">Newest first</option>
+                <option value="MostVotes">Most votes</option>
+                <option value="FewestVotes">Fewest votes</option>
+            </select>
+        </div>
+        <div>
+            <label for="filterPageSize">Show</label>
+            <select id="filterPageSize" class="form-select form-select-sm d-inline-block">
+                <option value="4" selected>4 per page</option>
+                <option value="8">8 per page</option>
+                <option value="12">12 per page</option>
+            </select>
+        </div>
+    </div>
+}
 
 <div class="cards-wrap">
     <table id="resultsTable" class="cards-table"></table>
