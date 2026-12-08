@@ -35,6 +35,9 @@ namespace Voting_app.Services
             return new AdminDashboard
             {
                 TotalUsers = await _db.Users.CountAsync(),
+                TotalAdmins = await _db.UserRoles.CountAsync(ur =>
+                    _db.Roles.Any(r => r.Id == ur.RoleId && r.Name == Roles.Admin)
+                ),
                 TotalPolls = community + awards,
                 TotalVotes = await votes.CountAsync(),
                 OpenPolls = await polls.CountAsync(IsOpen(nowUtc)),

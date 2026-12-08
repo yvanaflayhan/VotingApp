@@ -1,0 +1,26 @@
+@model AdminDashboard
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="dash-head">
+    <h1>Dashboard</h1>
+    <span class="stat-chip">Admin overview</span>
+</div>
+
+<div class="stat-grid">
+    <partial name="_StatCard" model='("Users", Model.TotalUsers, Url.Action("Users", "Admin"))' />
+    <partial name="_StatCard" model='("Admins", Model.TotalAdmins, (string?)null)' />
+    <partial name="_StatCard" model='("Polls", Model.TotalPolls, (string?)null)' />
+    <partial name="_StatCard" model='("Votes", Model.TotalVotes, (string?)null)' />
+    <partial name="_StatCard" model='("Open polls", Model.OpenPolls, (string?)null)' />
+</div>
+
+<div class="dash-grid">
+    <div class="dash-wide">
+        <partial name="_ChartBox" model='("Votes per day (last 30 days)", "chartVotesPerDay")' />
+    </div>
+    <partial name="_ChartBox" model='("Top polls by votes", "chartTopPolls")' />
+    <partial name="_ChartBox" model='("Community vs Awards", "chartByType")' />
+    <partial name="_ChartBox" model='("Polls by status", "chartByStatus")' />
+</div>

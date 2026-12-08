@@ -19,6 +19,7 @@ namespace Voting_app.Models
         public int TotalPolls { get; set; }
         public int TotalVotes { get; set; }
         public int OpenPolls { get; set; }
+        public int TotalAdmins { get; set; }
 
         // The charts
         public ChartSeries VotesPerDay { get; set; } = new(new(), new());
