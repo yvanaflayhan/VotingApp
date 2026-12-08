@@ -1106,6 +1106,26 @@ body.auth-page {
 /* ---------- 13. Results page ---------- */
 
 /* The tabs: All | Community | Awards (same look as the navbar links) */
+.result-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-bottom: 16px;
+}
+
+.result-filters label {
+  color: #6b7280;
+  font-size: .85rem;
+  margin-right: 8px;
+}
+
+.result-filters .form-select {
+  width: auto;
+  border-radius: 999px;
+  padding-right: 2rem;
+}
+
 .result-tabs .nav-link {
   color: var(--text-soft);
   font-weight: 500;
