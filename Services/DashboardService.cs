@@ -29,6 +29,14 @@ namespace Voting_app.Services
             // Polls switched off (IsActive = false) are not counted
             var polls = _db.Polls.AsNoTracking().Where(p => p.IsActive);
             var votes = _db.Votes.AsNoTracking().Where(v => v.Poll!.IsActive);
+            // Top polls: only polls that are still open. A finished poll leaves the chart.
+            var openVotes = votes.Where(v =>
+                v.Poll!.StartDate <= nowUtc && v.Poll.EndDate > nowUtc
+            );
+
+            // Most active voters: only the last 30 days
+            var since = nowUtc.Date.AddDays(-(DashboardRules.ChartDays - 1));
+            var recentVotes = votes.Where(v => v.VotedAt >= since);
 
             return new AdminDashboard
             {
@@ -42,8 +50,8 @@ namespace Voting_app.Services
                 FinishedPolls = await polls.CountAsync(IsFinished(nowUtc)),
                 UpcomingPolls = await polls.CountAsync(IsUpcoming(nowUtc)),
                 VotesPerDay = await VotesPerDayAsync(votes, nowUtc),
-                TopPolls = await TopPollsAsync(votes),
-                TopVoters = await TopVotersAsync(votes),
+                TopPolls = await TopPollsAsync(openVotes),
+                TopVoters = await TopVotersAsync(recentVotes),
                 NewUsersPerWeek = await NewUsersPerWeekAsync(nowUtc),
                 EndingSoon = await polls
                     .Where(IsOpen(nowUtc))
