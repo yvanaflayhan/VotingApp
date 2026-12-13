@@ -44,6 +44,15 @@
                     <div class="collapse navbar-collapse" id="mainNav">
                         <ul class="navbar-nav me-auto ms-md-4 gap-md-1">
 
+                            @if (isAuthenticated)
+                            {
+                                <!-- Dashboard is the first link -->
+                                <li class="nav-item">
+                                    <a class="nav-link @Active("Dashboard", "Index")" asp-controller="Dashboard"
+                                       asp-action="Index">Dashboard</a>
+                                </li>
+                            }
+
                             @if (isAuthenticated && !isAdmin)
                             {
                                 <!-- Users: Community has a small menu with their own polls -->
@@ -58,7 +67,7 @@
                                             </ul>
                                         </li>
                                     }
-    else
+                            else
                                     {
                                         <li class="nav-item">
                                             <a class="nav-link @Active("Polls", "Community")" asp-controller="Polls"
@@ -75,14 +84,6 @@
                                         <a class="nav-link @Active("Polls", "Results")" asp-controller="Polls"
                                            asp-action="Results">Results</a>
                                     </li>
-
-                                    @if (isAuthenticated)
-                                    {
-                                        <li class="nav-item">
-                                            <a class="nav-link @Active("Dashboard", "Index")" asp-controller="Dashboard"
-                                               asp-action="Index">Dashboard</a>
-                                        </li>
-                                    }
 
                                     @if (isAdmin)
                                     {
