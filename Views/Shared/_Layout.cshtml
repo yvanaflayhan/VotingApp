@@ -44,9 +44,16 @@
                     <div class="collapse navbar-collapse" id="mainNav">
                         <ul class="navbar-nav me-auto ms-md-4 gap-md-1">
 
+                            @if (isAuthenticated)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @Active("Dashboard", "Index")" asp-controller="Dashboard"
+                                       asp-action="Index">Dashboard</a>
+                                </li>
+                            }
+
                             @if (isAuthenticated && !isAdmin)
                             {
-                                <!-- Users: Community has a small menu with their own polls -->
                                 <li class="nav-item dropdown">
                                     <a class="nav-link dropdown-toggle @(controller == "Polls" && (action == "Community" || action == "Mine") ? "active" : "")"
                                        href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Community</a>
@@ -58,7 +65,7 @@
                                             </ul>
                                         </li>
                                     }
-    else
+                            else
                                     {
                                         <li class="nav-item">
                                             <a class="nav-link @Active("Polls", "Community")" asp-controller="Polls"
@@ -76,19 +83,19 @@
                                            asp-action="Results">Results</a>
                                     </li>
 
-                                    @if (isAuthenticated)
-                                    {
-                                        <li class="nav-item">
-                                            <a class="nav-link @Active("Dashboard", "Index")" asp-controller="Dashboard"
-                                               asp-action="Index">Dashboard</a>
-                                        </li>
-                                    }
-
                                     @if (isAdmin)
                                     {
                                         <li class="nav-item">
                                             <a class="nav-link @Active("Admin", "Users")" asp-controller="Admin"
                                                asp-action="Users">Users</a>
+                                        </li>
+                                    }
+
+                                    @if (isAuthenticated)
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link @Active("Profile", "Index")" asp-controller="Profile"
+                                               asp-action="Index">Profile</a>
                                         </li>
                                     }
                                 </ul>
@@ -97,8 +104,7 @@
                                     @if (isAuthenticated)
                                     {
                                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                                            <a class="fw-medium text-decoration-none profile-link @Active("Profile", "Index")"
-                                               asp-controller="Profile" asp-action="Index">Hello, @User.Identity!.Name</a>
+                                            <span class="fw-medium text-secondary">Hello, @User.Identity!.Name</span>
                                             <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
                                                 <button type="submit"
                                                         class="btn btn-outline-dark btn-sm rounded-pill px-3">Logout</button>

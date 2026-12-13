@@ -12,7 +12,8 @@ namespace Voting_app.Controllers
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
-            SignInManager<ApplicationUser> signInManager)
+            SignInManager<ApplicationUser> signInManager
+        )
         {
             _userManager = userManager;
             _signInManager = signInManager;
@@ -35,7 +36,7 @@ namespace Voting_app.Controllers
                 UserName = model.Username,
                 Email = model.Email,
                 FullName = model.FullName,
-                DateOfBirth = model.DateOfBirth
+                DateOfBirth = model.DateOfBirth,
             };
 
             var result = await _userManager.CreateAsync(user, model.Password);
@@ -63,10 +64,14 @@ namespace Voting_app.Controllers
                 return View(model);
 
             var result = await _signInManager.PasswordSignInAsync(
-                model.Username, model.Password, model.RememberMe, lockoutOnFailure: false);
+                model.Username,
+                model.Password,
+                model.RememberMe,
+                lockoutOnFailure: false
+            );
 
             if (result.Succeeded)
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Dashboard");
 
             // The same message for a wrong username or a wrong password
             ModelState.AddModelError(string.Empty, "Wrong username or password.");
