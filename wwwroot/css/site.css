@@ -1443,3 +1443,7 @@ a.stat-link:hover {
     grid-template-columns: 1fr;
   }
 }
+
+img.avatar {
+  object-fit: cover;
+}

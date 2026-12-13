@@ -35,5 +35,6 @@
 @section Scripts {
     <partial name="_DataTablesScripts" />
     <partial name="_PollsConfig" />
+    <script>window.PollsPage.profile = '@Url.Action("Details", "Profile")';</script>
     <script src="~/js/poll-admin.js" asp-append-version="true"></script>
 }

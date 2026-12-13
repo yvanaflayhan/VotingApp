@@ -4,6 +4,8 @@ namespace Voting_app.Models
     {
         public int Id { get; set; }
         public bool IsMine { get; set; }
+        public long CreatorId { get; set; }
+        public string CreatorName { get; set; } = "";
         public string Title { get; set; } = "";
         public string Description { get; set; } = "";
         public string? ImageUrl { get; set; }
@@ -24,6 +26,6 @@ namespace Voting_app.Models
         public string? ImageUrl { get; set; }
         public int Votes { get; set; }
         public int Percent { get; set; }
-        public bool IsWinner { get; set; } //only result page use it 
+        public bool IsWinner { get; set; } //only result page use it
     }
 }
