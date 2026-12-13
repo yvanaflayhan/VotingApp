@@ -97,7 +97,8 @@
                                     @if (isAuthenticated)
                                     {
                                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                                            <span class="fw-medium text-secondary">Hello, @User.Identity!.Name</span>
+                                            <a class="fw-medium text-decoration-none profile-link @Active("Profile", "Index")"
+                                               asp-controller="Profile" asp-action="Index">Hello, @User.Identity!.Name</a>
                                             <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
                                                 <button type="submit"
                                                         class="btn btn-outline-dark btn-sm rounded-pill px-3">Logout</button>

@@ -1,0 +1,78 @@
+@model ProfilePageViewModel
+@{
+    ViewData["Title"] = "My profile";
+    var initial = Model.DisplayName.Length > 0 ? Model.DisplayName.Substring(0, 1).ToUpper() : "?";
+}
+
+<partial name="_Alerts" />
+
+<div class="profile-head">
+    <div class="profile-avatar">@initial</div>
+    <div>
+        <h2 class="fw-bold mb-1">@Model.DisplayName</h2>
+        <span class="stat-chip">@Model.Role</span>
+        <span class="text-muted small ms-2">Member since @Model.CreatedAt.ToString("MMM yyyy")</span>
+    </div>
+</div>
+
+<div class="profile-grid">
+
+    <!-- Card 1: my information -->
+    <div class="dash-card">
+        <h2 class="dash-card-title">My information</h2>
+        <form asp-action="UpdateInfo" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Info.FullName" class="form-label fw-semibold"></label>
+                <input asp-for="Info.FullName" class="form-control" maxlength="100" />
+                <span asp-validation-for="Info.FullName" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Info.Username" class="form-label fw-semibold"></label>
+                <input asp-for="Info.Username" class="form-control" maxlength="50" autocomplete="username" />
+                <span asp-validation-for="Info.Username" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Info.Email" class="form-label fw-semibold"></label>
+                <input asp-for="Info.Email" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Info.Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Info.DateOfBirth" class="form-label fw-semibold"></label>
+                <input asp-for="Info.DateOfBirth" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                <span asp-validation-for="Info.DateOfBirth" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary rounded-pill px-4">Save changes</button>
+        </form>
+    </div>
+
+    <!-- Card 2: change password -->
+    <div class="dash-card">
+        <h2 class="dash-card-title">Change password</h2>
+        <form asp-action="ChangePassword" method="post">
+            <div class="mb-3">
+                <label asp-for="Password.CurrentPassword" class="form-label fw-semibold"></label>
+                <input asp-for="Password.CurrentPassword" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password.CurrentPassword" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password.NewPassword" class="form-label fw-semibold"></label>
+                <input asp-for="Password.NewPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Password.NewPassword" class="text-danger small"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Password.ConfirmPassword" class="form-label fw-semibold"></label>
+                <input asp-for="Password.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Password.ConfirmPassword" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary rounded-pill px-4">Change password</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
