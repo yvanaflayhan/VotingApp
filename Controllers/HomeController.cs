@@ -10,7 +10,7 @@ public class HomeController : Controller
 
     public IActionResult Index() =>
         User.Identity?.IsAuthenticated == true
-            ? RedirectToAction("Community", "Polls")
+            ? RedirectToAction("Index", "Dashboard")
             : RedirectToAction("Login", "Account");
 
     public IActionResult Privacy() => View();

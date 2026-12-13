@@ -65,6 +65,7 @@ namespace Voting_app.Services
                         Role = adminIds.Contains(u.Id) ? Roles.Admin : Roles.User,
                         IsMe = u.Id == currentUserId,
                         IsRoot = IsRootAdmin(u),
+                        ProfileImagePath = u.ProfileImagePath,
                     })
                     .ToList(),
             };
