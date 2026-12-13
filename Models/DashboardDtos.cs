@@ -54,5 +54,15 @@ namespace Voting_app.Models
         public ChartSeries VotesPerMyPoll { get; set; } = new(new(), new());
         public ChartSeries MyPollsByStatus { get; set; } = new(new(), new());
         public List<WaitingPoll> WaitingList { get; set; } = new();
+        public List<RecentVote> RecentVotes { get; set; } = new();
+    }
+
+    // A poll the user voted in (user dashboard)
+    public class RecentVote
+    {
+        public int PollId { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public DateTime VotedAt { get; set; }
+        public DateTime EndDate { get; set; }
     }
 }

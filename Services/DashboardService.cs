@@ -108,6 +108,18 @@ namespace Voting_app.Services
                         EndDate = p.EndDate,
                     })
                     .ToListAsync(),
+                RecentVotes = await myVotes
+                    .Where(v => v.Poll!.IsActive)
+                    .OrderByDescending(v => v.VotedAt)
+                    .Take(DashboardRules.RecentVotesSize)
+                    .Select(v => new RecentVote
+                    {
+                        PollId = v.PollId,
+                        Title = v.Poll!.Title,
+                        VotedAt = v.VotedAt,
+                        EndDate = v.Poll.EndDate,
+                    })
+                    .ToListAsync(),
             };
         }
 
