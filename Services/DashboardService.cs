@@ -34,10 +34,6 @@ namespace Voting_app.Services
                 v.Poll!.StartDate <= nowUtc && v.Poll.EndDate > nowUtc
             );
 
-            // Most active voters: only the last 30 days
-            var since = nowUtc.Date.AddDays(-(DashboardRules.ChartDays - 1));
-            var recentVotes = votes.Where(v => v.VotedAt >= since);
-
             return new AdminDashboard
             {
                 TotalUsers = await _db.Users.CountAsync(),
@@ -51,7 +47,7 @@ namespace Voting_app.Services
                 UpcomingPolls = await polls.CountAsync(IsUpcoming(nowUtc)),
                 VotesPerDay = await VotesPerDayAsync(votes, nowUtc),
                 TopPolls = await TopPollsAsync(openVotes),
-                TopVoters = await TopVotersAsync(recentVotes),
+                TopVoters = await TopVotersAsync(votes),
                 NewUsersPerWeek = await NewUsersPerWeekAsync(nowUtc),
                 EndingSoon = await polls
                     .Where(IsOpen(nowUtc))
@@ -76,7 +72,9 @@ namespace Voting_app.Services
         public async Task<UserDashboard> GetUserAsync(long userId, DateTime nowUtc)
         {
             var myPolls = _db.Polls.AsNoTracking().Where(p => p.IsActive && p.CreatorId == userId);
-            var myVotes = _db.Votes.AsNoTracking().Where(v => v.UserId == userId);
+            var myVotes = _db
+                .Votes.AsNoTracking()
+                .Where(v => v.UserId == userId && v.Poll!.IsActive);
             var votesOnMine = _db
                 .Votes.AsNoTracking()
                 .Where(v => v.Poll!.IsActive && v.Poll.CreatorId == userId);
