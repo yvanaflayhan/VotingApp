@@ -10,9 +10,8 @@
 
 <div class="stat-grid">
     <partial name="_StatCard" model='("My votes", Model.MyVotes, (string?)null)' />
-    <partial name="_StatCard" model='("Waiting for my vote", Model.WaitingForMe, Url.Action("Index", "Polls"))' />
+    <partial name="_StatCard" model='("Waiting for my vote", Model.WaitingForMe, Url.Action("Waiting", "Polls"))' />
     <partial name="_StatCard" model='("My polls", Model.MyPolls, (string?)null)' />
-    <partial name="_StatCard" model='("Votes on my polls", Model.VotesOnMyPolls, (string?)null)' />
 </div>
 
 <div class="dash-grid">

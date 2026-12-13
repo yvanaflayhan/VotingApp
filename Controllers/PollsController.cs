@@ -43,10 +43,10 @@ namespace Voting_app.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> List([FromForm] PollTableRequest request)
         {
-            if (request.Mine && CurrentUserId == null)
+            if ((request.Mine || request.Waiting) && CurrentUserId == null)
                 return Forbid();
 
-            return Json(await _polls.GetListAsync(request, CurrentUserId));
+            return Json(await _polls.GetListAsync(request, CurrentUserId, IsAdmin));
         }
 
         [HttpPost] // The data of the Results page: finished polls with their winners (called by DataTables)
@@ -155,6 +155,17 @@ namespace Voting_app.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id) =>
             ToJson(await _polls.DeleteAsync(id, RequiredUserId, IsAdmin));
+
+        [Authorize]
+        public IActionResult Waiting()
+        {
+            if (IsAdmin)
+                return RedirectToAction(nameof(Community));
+
+            ViewBag.Type = PollType.Community;
+            ViewBag.Waiting = true;
+            return View("Cards");
+        }
 
         #endregion
 

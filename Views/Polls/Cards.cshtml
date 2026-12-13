@@ -1,7 +1,12 @@
 @{
     var type = (PollType)ViewBag.Type;
     var isMinePage = ViewBag.Mine == true;
-    var heading = isMinePage ? "My polls" : $"{type} polls";
+    var isWaiting = ViewBag.Waiting == true;
+
+    var heading = isWaiting
+        ? "Waiting for my vote"
+        : isMinePage ? "My polls" : $"{type} polls";
+
     ViewData["Title"] = heading;
 }
 
@@ -38,5 +43,10 @@
 @section Scripts {
     <partial name="_DataTablesScripts" />
     <partial name="_PollsConfig" />
+
+    <script>
+        window.PollsPage.waiting = @(isWaiting ? "true" : "false");
+    </script>
+
     <script src="~/js/poll-cards.js" asp-append-version="true"></script>
 }
