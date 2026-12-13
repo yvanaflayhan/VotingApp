@@ -46,5 +46,10 @@ namespace Voting_app.Models
         public string DisplayName { get; set; } = string.Empty;
         public string Role { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
+
+        public long UserId { get; set; }
+        public string? ProfileImagePath { get; set; }
+        public int VotesCount { get; set; }
+        public int PollsCount { get; set; }
     }
 }

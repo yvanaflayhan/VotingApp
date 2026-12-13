@@ -5,19 +5,63 @@
 }
 
 <partial name="_Alerts" />
+@if (TempData["Error"] is string photoError)
+{
+    <div class="alert alert-danger border-0 rounded-4">@photoError</div>
+}
 
-<div class="profile-head">
-    <div class="profile-avatar">@initial</div>
-    <div>
-        <h2 class="fw-bold mb-1">@Model.DisplayName</h2>
-        <span class="stat-chip">@Model.Role</span>
-        <span class="text-muted small ms-2">Member since @Model.CreatedAt.ToString("MMM yyyy")</span>
+<div class="profile-hero">
+    <div class="profile-banner"></div>
+    <div class="profile-hero-body">
+        <div class="profile-photo-wrap">
+            @if (!string.IsNullOrEmpty(Model.ProfileImagePath))
+            {
+                <img class="profile-photo" src="@Model.ProfileImagePath" alt="" />
+            }
+            else
+            {
+                <div class="profile-photo ph">@initial</div>
+            }
+
+            <!-- The camera: choosing a file sends the form by itself -->
+            <form asp-action="UploadPhoto" method="post" enctype="multipart/form-data">
+                <label class="photo-edit" title="Change photo">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                        <circle cx="12" cy="13" r="4" />
+                    </svg>
+                    <input type="file" name="photo" class="d-none" accept="image/png,image/jpeg,image/webp"
+                           onchange="this.form.submit()" />
+                </label>
+            </form>
+        </div>
+
+        <div class="profile-title">
+            <h2 class="fw-bold mb-1">@Model.DisplayName</h2>
+            <div class="text-muted">@@@Model.Info.Username</div>
+            <div class="mt-2">
+                <span class="stat-chip">@Model.Role</span>
+                <span class="text-muted small ms-2">Member since @Model.CreatedAt.ToString("MMM yyyy")</span>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ProfileImagePath))
+        {
+            <form asp-action="RemovePhoto" method="post" class="ms-md-auto">
+                <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Remove photo</button>
+            </form>
+        }
     </div>
+</div>
+
+<div class="stat-grid">
+    <partial name="_StatCard" model='("Votes cast", Model.VotesCount, (string?)null)' />
+    <partial name="_StatCard" model='("Polls created", Model.PollsCount, (string?)null)' />
 </div>
 
 <div class="profile-grid">
 
-    <!-- Card 1: my information -->
     <div class="dash-card">
         <h2 class="dash-card-title">My information</h2>
         <form asp-action="UpdateInfo" method="post">
@@ -48,7 +92,6 @@
         </form>
     </div>
 
-    <!-- Card 2: change password -->
     <div class="dash-card">
         <h2 class="dash-card-title">Change password</h2>
         <form asp-action="ChangePassword" method="post">

@@ -7,18 +7,12 @@ namespace Voting_app.Services
 {
     public interface IPollService
     {
-        Task<DataTableResponse<PollListItem>> GetListAsync(
-            PollTableRequest request,
-            long? userId
-        );
+        Task<DataTableResponse<PollListItem>> GetListAsync(PollTableRequest request, long? userId);
         Task<PollDetailsViewModel?> GetDetailsAsync(int id, long? userId, bool isAdmin);
 
         Task<ServiceResult> CreateAsync(CreatePollViewModel model, long userId, bool isAdmin);
 
-        Task<(ServiceResult Result, EditPollViewModel? Model)> GetForEditAsync(
-            int id,
-            long userId
-        );
+        Task<(ServiceResult Result, EditPollViewModel? Model)> GetForEditAsync(int id, long userId);
         Task<ServiceResult> UpdateAsync(EditPollViewModel model, long userId, bool formIsValid);
 
         Task<ServiceResult> DeleteAsync(int id, long userId, bool isAdmin);
@@ -44,6 +38,7 @@ namespace Voting_app.Services
             _db = db;
             _images = images;
         }
+
         private record ChoiceRow(string Text, IFormFile? Image);
 
         private record ChoiceChange(Choice Target, IFormFile? Image, bool Remove);
@@ -102,11 +97,7 @@ namespace Voting_app.Services
         }
 
         // Everybody can open the details. Only the admin can see inactive polls.
-        public async Task<PollDetailsViewModel?> GetDetailsAsync(
-            int id,
-            long? userId,
-            bool isAdmin
-        )
+        public async Task<PollDetailsViewModel?> GetDetailsAsync(int id, long? userId, bool isAdmin)
         {
             var poll = await _db
                 .Polls.AsNoTracking()
@@ -141,6 +132,7 @@ namespace Voting_app.Services
                 EndDate = poll.EndDate,
                 Status = PollStatus.Of(poll, DateTime.UtcNow),
                 CreatorName = poll.Creator?.UserName ?? "",
+                CreatorId = poll.CreatorId,
                 TotalVotes = options.Sum(o => o.Votes),
                 IsAuthenticated = userId != null,
                 MyChoiceId = myChoiceId,
