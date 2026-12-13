@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Voting_app.Common;
 using Voting_app.Models;
+using Voting_app.Services;
 
 namespace Voting_app.Controllers
 {
@@ -9,13 +10,17 @@ namespace Voting_app.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly IPasswordResetService _reset;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
-            SignInManager<ApplicationUser> signInManager)
+            SignInManager<ApplicationUser> signInManager,
+            IPasswordResetService reset
+        )
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _reset = reset;
         }
 
         #region Public actions
@@ -35,7 +40,7 @@ namespace Voting_app.Controllers
                 UserName = model.Username,
                 Email = model.Email,
                 FullName = model.FullName,
-                DateOfBirth = model.DateOfBirth
+                DateOfBirth = model.DateOfBirth,
             };
 
             var result = await _userManager.CreateAsync(user, model.Password);
@@ -63,7 +68,11 @@ namespace Voting_app.Controllers
                 return View(model);
 
             var result = await _signInManager.PasswordSignInAsync(
-                model.Username, model.Password, model.RememberMe, lockoutOnFailure: false);
+                model.Username,
+                model.Password,
+                model.RememberMe,
+                lockoutOnFailure: false
+            );
 
             if (result.Succeeded)
                 return RedirectToAction("Index", "Home");
@@ -80,6 +89,22 @@ namespace Voting_app.Controllers
             await _signInManager.SignOutAsync();
             return RedirectToAction("Index", "Home");
         }
+
+        // The three steps of "Forgot password" (called by the card with fetch)
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotSend(string email) =>
+            Json(await _reset.SendCodeAsync(email));
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotVerify(string email, string code) =>
+            Json(await _reset.VerifyCodeAsync(email, code));
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotReset(
+            string email,
+            string token,
+            string newPassword
+        ) => Json(await _reset.ResetPasswordAsync(email, token, newPassword));
 
         public IActionResult AccessDenied() => View();
 
