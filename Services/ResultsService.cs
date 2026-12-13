@@ -30,13 +30,15 @@ public class ResultsService : IResultsService
         bool isAdmin
     )
     {
-        //Finished polls of the last KeepDays days, optionally of one type
+        // Finished polls of the last KeepDays days, optionally of one type
         var since = nowUtc.AddDays(-ResultsRules.KeepDays);
+
         var finished = _db.Polls.Where(p => p.IsActive && p.EndDate <= nowUtc && p.EndDate > since);
+
         if (request.Type != null)
             finished = finished.Where(p => p.Type == request.Type);
 
-        // Who can see what: the admin sees all, a user only the Community polls they voted in, a guest nothing
+        // Admin sees all, a user sees Community polls they voted in, guests see nothing
         if (!isAdmin)
         {
             finished = finished.Where(p => p.Type == PollType.Community);
@@ -51,32 +53,35 @@ public class ResultsService : IResultsService
 
         var total = await finished.CountAsync();
 
-        //Search on the title
+        // Search on the title
         var filteredQuery = finished;
+
         if (!string.IsNullOrWhiteSpace(request.SearchPattern))
+        {
             filteredQuery = filteredQuery.Where(p =>
                 EF.Functions.ILike(p.Title, request.SearchPattern)
             );
+        }
 
         var filtered = await filteredQuery.CountAsync();
 
-        //The polls of this page (with their choices), newest ending first
-        var page = await filteredQuery
-            .OrderByDescending(p => p.EndDate)
-            .ThenBy(p => p.Id)
+        // Polls of this page, newest ending first
+        var ordered = filteredQuery.OrderByDescending(p => p.EndDate).ThenBy(p => p.Id);
+
+        var page = await ordered
             .Skip(request.SafeStart)
             .Take(request.SafeLength)
             .Include(p => p.Choices)
             .AsNoTracking()
             .ToListAsync();
 
-        //Votes per choice for ALL the polls of this page: one query
+        // Votes per choice for all polls of this page
         var counts = await _db.Votes.CountByChoiceAsync(page.Select(p => p.Id).ToList());
 
         return new PagedResult<PollResultItem>(
             total,
             filtered,
-            page.Select(p => ToItem(p, counts)).ToList()
+            page.Select(p => ToItem(p, counts, isAdmin)).ToList()
         );
     }
 
@@ -84,10 +89,34 @@ public class ResultsService : IResultsService
 
     #region Private methods
 
-    private static PollResultItem ToItem(Poll poll, IReadOnlyDictionary<int, int> counts)
+    private static PollResultItem ToItem(
+        Poll poll,
+        IReadOnlyDictionary<int, int> counts,
+        bool isAdmin
+    )
     {
         var choices = PollResults.Build(poll.Choices, counts);
+
         PollResults.MarkWinners(choices);
+
+        var total = choices.Sum(c => c.Votes);
+
+        List<OptionResult> shown;
+
+        if (isAdmin)
+        {
+            shown = choices.OrderByDescending(c => c.Votes).ThenBy(c => c.Text).ToList();
+        }
+        else
+        {
+            foreach (var c in choices)
+            {
+                c.Votes = 0;
+                c.Percent = 0;
+            }
+
+            shown = choices.OrderBy(c => c.Id).ToList();
+        }
 
         return new PollResultItem
         {
@@ -96,8 +125,8 @@ public class ResultsService : IResultsService
             Type = poll.Type.ToString(),
             ImageUrl = poll.ImagePath,
             EndedAt = poll.EndDate,
-            TotalVotes = choices.Sum(c => c.Votes),
-            Choices = choices.OrderByDescending(c => c.Votes).ThenBy(c => c.Text).ToList(),
+            TotalVotes = isAdmin ? total : 0,
+            Choices = shown,
         };
     }
 
