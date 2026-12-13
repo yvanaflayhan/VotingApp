@@ -14,7 +14,8 @@ namespace Voting_app.Controllers
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
-            SignInManager<ApplicationUser> signInManager
+            SignInManager<ApplicationUser> signInManager,
+            IPasswordResetService reset
         )
         {
             _userManager = userManager;
