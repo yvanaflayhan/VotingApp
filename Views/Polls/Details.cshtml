@@ -130,7 +130,10 @@
         @if (isAdmin)
         {
             <hr class="my-4" />
-            <p class="text-muted small mb-0">Created by <strong>@Model.CreatorName</strong></p>
+            <p class="text-muted small mb-0">Created by
+                <a asp-controller="Profile" asp-action="Details" asp-route-id="@Model.CreatorId"
+                   class="fw-bold text-decoration-none">@Model.CreatorName</a>
+            </p>
         }
     </div>
 </div>

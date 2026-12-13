@@ -1,0 +1,46 @@
+@model ProfilePageViewModel
+@{
+    ViewData["Title"] = Model.DisplayName;
+    var initial = Model.DisplayName.Length > 0 ? Model.DisplayName.Substring(0, 1).ToUpper() : "?";
+}
+
+<a asp-controller="Admin" asp-action="Users" class="back-link">&larr; Back to users</a>
+
+<div class="profile-hero mt-3">
+    <div class="profile-banner"></div>
+    <div class="profile-hero-body">
+        <div class="profile-photo-wrap">
+            @if (!string.IsNullOrEmpty(Model.ProfileImagePath))
+            {
+                <img class="profile-photo" src="@Model.ProfileImagePath" alt="" />
+            }
+            else
+            {
+                <div class="profile-photo ph">@initial</div>
+            }
+        </div>
+        <div class="profile-title">
+            <h2 class="fw-bold mb-1">@Model.DisplayName</h2>
+            <div class="text-muted">@@@Model.Info.Username</div>
+            <div class="mt-2">
+                <span class="stat-chip">@Model.Role</span>
+                <span class="text-muted small ms-2">Member since @Model.CreatedAt.ToString("MMM yyyy")</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <partial name="_StatCard" model='("Votes cast", Model.VotesCount, (string?)null)' />
+    <partial name="_StatCard" model='("Polls created", Model.PollsCount, (string?)null)' />
+</div>
+
+<div class="dash-card mb-4">
+    <h2 class="dash-card-title">Information</h2>
+    <div class="info-row"><span>Full name</span><strong>@Model.Info.FullName</strong></div>
+    <div class="info-row"><span>Username</span><strong>@Model.Info.Username</strong></div>
+    <div class="info-row"><span>Email</span><strong>@Model.Info.Email</strong></div>
+    <div class="info-row"><span>Date of birth</span><strong>@Model.Info.DateOfBirth?.ToString("MMM d, yyyy")</strong>
+    </div>
+    <div class="info-row"><span>Joined</span><strong>@Model.CreatedAt.ToString("MMM d, yyyy")</strong></div>
+</div>

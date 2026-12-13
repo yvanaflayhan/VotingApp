@@ -10,5 +10,6 @@ namespace Voting_app.Models
         public DateOnly DateOfBirth { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public string? ProfileImagePath { get; set; }
     }
 }

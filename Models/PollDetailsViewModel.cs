@@ -11,6 +11,7 @@ namespace Voting_app.Models
         public DateTime EndDate { get; set; }
         public string Status { get; set; } = "";
         public string CreatorName { get; set; } = "";
+        public long CreatorId { get; set; }
         public int TotalVotes { get; set; }
         public bool IsAuthenticated { get; set; }
         public int? MyChoiceId { get; set; }

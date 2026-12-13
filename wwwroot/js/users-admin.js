@@ -12,11 +12,17 @@
         const name = user.fullName || user.userName;
         const rootBadge = user.isRoot ? '<span class="badge bg-primary ms-1">Main admin</span>' : '';
         const youBadge = user.isMe ? '<span class="badge bg-secondary ms-1">You</span>' : '';
+        const url = `${cfg.urls.profile}/${Number(user.id)}`;
+
+        // The photo if the user has one, otherwise the first letter
+        const avatar = user.profileImagePath
+            ? `<img class="avatar me-3" src="${esc(user.profileImagePath)}" alt="" />`
+            : `<span class="avatar me-3">${esc(firstLetter(name))}</span>`;
 
         return `<div class="d-flex align-items-center">
-            <span class="avatar me-3">${esc(firstLetter(name))}</span>
+            ${avatar}
             <div>
-                <div class="fw-semibold">${esc(name)}${rootBadge}${youBadge}</div>
+                <div class="fw-semibold"><a class="row-link" href="${url}">${esc(name)}</a>${rootBadge}${youBadge}</div>
                 <div class="text-muted small">${esc(user.email)}</div>
             </div>
         </div>`;

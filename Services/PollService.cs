@@ -9,16 +9,14 @@ namespace Voting_app.Services
     {
         Task<DataTableResponse<PollListItem>> GetListAsync(
             PollTableRequest request,
-            long? userId
+            long? userId,
+            bool isAdmin
         );
         Task<PollDetailsViewModel?> GetDetailsAsync(int id, long? userId, bool isAdmin);
 
         Task<ServiceResult> CreateAsync(CreatePollViewModel model, long userId, bool isAdmin);
 
-        Task<(ServiceResult Result, EditPollViewModel? Model)> GetForEditAsync(
-            int id,
-            long userId
-        );
+        Task<(ServiceResult Result, EditPollViewModel? Model)> GetForEditAsync(int id, long userId);
         Task<ServiceResult> UpdateAsync(EditPollViewModel model, long userId, bool formIsValid);
 
         Task<ServiceResult> DeleteAsync(int id, long userId, bool isAdmin);
@@ -44,6 +42,7 @@ namespace Voting_app.Services
             _db = db;
             _images = images;
         }
+
         private record ChoiceRow(string Text, IFormFile? Image);
 
         private record ChoiceChange(Choice Target, IFormFile? Image, bool Remove);
@@ -52,7 +51,8 @@ namespace Voting_app.Services
 
         public async Task<DataTableResponse<PollListItem>> GetListAsync(
             PollTableRequest request,
-            long? userId
+            long? userId,
+            bool isAdmin
         )
         {
             var now = DateTime.UtcNow;
@@ -74,6 +74,7 @@ namespace Voting_app.Services
 
             var polls = await query
                 .Include(p => p.Choices)
+                .Include(p => p.Creator)
                 .OrderByDescending(p => p.CreatedAt)
                 .ThenBy(p => p.Id) // a stable order, needed for paging
                 .Skip(request.SafeStart)
@@ -96,17 +97,13 @@ namespace Voting_app.Services
                 RecordsTotal = total,
                 RecordsFiltered = filtered,
                 Data = polls
-                    .Select(p => ToListItem(p, now, userId, votesByChoice, myVotes))
+                    .Select(p => ToListItem(p, now, userId, isAdmin, votesByChoice, myVotes))
                     .ToList(),
             };
         }
 
         // Everybody can open the details. Only the admin can see inactive polls.
-        public async Task<PollDetailsViewModel?> GetDetailsAsync(
-            int id,
-            long? userId,
-            bool isAdmin
-        )
+        public async Task<PollDetailsViewModel?> GetDetailsAsync(int id, long? userId, bool isAdmin)
         {
             var poll = await _db
                 .Polls.AsNoTracking()
@@ -141,10 +138,11 @@ namespace Voting_app.Services
                 EndDate = poll.EndDate,
                 Status = PollStatus.Of(poll, DateTime.UtcNow),
                 CreatorName = poll.Creator?.UserName ?? "",
-                TotalVotes = options.Sum(o => o.Votes),
+                CreatorId = poll.CreatorId,
+                TotalVotes = isAdmin ? options.Sum(o => o.Votes) : 0,
                 IsAuthenticated = userId != null,
                 MyChoiceId = myChoiceId,
-                Choices = options,
+                Choices = isAdmin ? options : VoteVisibility.Hide(options),
             };
         }
 
@@ -391,6 +389,7 @@ namespace Voting_app.Services
             Poll poll,
             DateTime now,
             long? userId,
+            bool isAdmin,
             Dictionary<int, int> votesByChoice,
             Dictionary<int, int> myVotes
         )
@@ -401,16 +400,18 @@ namespace Voting_app.Services
             {
                 Id = poll.Id,
                 IsMine = userId != null && poll.CreatorId == userId,
+                CreatorId = poll.CreatorId,
+                CreatorName = isAdmin ? poll.Creator?.UserName ?? "" : "",
                 Title = poll.Title,
                 Description = poll.Description,
                 ImageUrl = poll.ImagePath,
                 Choices = options.Count,
-                Votes = options.Sum(o => o.Votes),
+                Votes = isAdmin ? options.Sum(o => o.Votes) : 0,
                 StartDate = poll.StartDate,
                 EndDate = poll.EndDate,
                 Status = PollStatus.Of(poll, now),
                 MyChoiceId = myVotes.TryGetValue(poll.Id, out var mine) ? mine : null,
-                Options = options,
+                Options = isAdmin ? options : VoteVisibility.Hide(options),
             };
         }
 

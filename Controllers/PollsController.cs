@@ -46,7 +46,7 @@ namespace Voting_app.Controllers
             if (request.Mine && CurrentUserId == null)
                 return Forbid();
 
-            return Json(await _polls.GetListAsync(request, CurrentUserId));
+            return Json(await _polls.GetListAsync(request, CurrentUserId, IsAdmin));
         }
 
         [HttpPost] // The data of the Results page: finished polls with their winners (called by DataTables)

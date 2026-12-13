@@ -14,8 +14,7 @@ namespace Voting_app.Controllers
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
-            SignInManager<ApplicationUser> signInManager,
-            IPasswordResetService reset
+            SignInManager<ApplicationUser> signInManager
         )
         {
             _userManager = userManager;
@@ -75,7 +74,7 @@ namespace Voting_app.Controllers
             );
 
             if (result.Succeeded)
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Dashboard");
 
             // The same message for a wrong username or a wrong password
             ModelState.AddModelError(string.Empty, "Wrong username or password.");

@@ -30,13 +30,18 @@
         language: { emptyTable: 'No polls yet.', zeroRecords: 'No polls found.', infoEmpty: 'No polls' },
         onData: json => $('#totalChip').text(`${json.recordsTotal} polls`),
         columns: [
-            { title: 'Poll', data: 'title', width: '40%', render: display(pollCell) },
-            { title: 'Choices', data: 'choices', width: '9%', className: 'text-center' },
-            { title: 'Votes', data: 'votes', width: '9%', className: 'text-center' },
-            { title: 'Ends', data: 'endDate', width: '17%', render: display(p => esc(formatDateTime(p.endDate))) },
-            { title: 'Status', data: 'status', width: '12%', className: 'text-center', render: display(p => statusBadge(p.status)) },
+            { title: 'Poll', data: 'title', width: '32%', render: display(pollCell) },
             {
-                title: '', data: 'id', width: '13%', className: 'text-end',
+                title: 'Created by', data: 'creatorName', width: '14%',
+                render: display(p => p.creatorName
+                    ? `<a class="row-link" href="${cfg.profile}/${Number(p.creatorId)}">${esc(p.creatorName)}</a>` : '')
+            },
+            { title: 'Choices', data: 'choices', width: '8%', className: 'text-center' },
+            { title: 'Votes', data: 'votes', width: '8%', className: 'text-center' },
+            { title: 'Ends', data: 'endDate', width: '16%', render: display(p => esc(formatDateTime(p.endDate))) },
+            { title: 'Status', data: 'status', width: '10%', className: 'text-center', render: display(p => statusBadge(p.status)) },
+            {
+                title: '', data: 'id', width: '12%', className: 'text-end',
                 // The admin can delete ANY poll, but edit only the polls they created
                 render: display(p => pollActions(p, cfg.urls.edit, { canEdit: p.isMine, canDelete: true }))
             }
