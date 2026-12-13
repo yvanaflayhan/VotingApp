@@ -26,9 +26,12 @@
                     <span asp-validation-for="Password" class="text-danger"></span>
                 </div>
 
-                <div class="form-check mb-3">
-                    <input asp-for="RememberMe" class="form-check-input" />
-                    <label asp-for="RememberMe" class="form-check-label"></label>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="form-check mb-0">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label"></label>
+                    </div>
+                    <a href="#" id="forgotLink" class="small">Forgot password?</a>
                 </div>
 
                 <button type="submit" class="btn btn-primary w-100 py-2">Login</button>
@@ -44,7 +47,20 @@
         </div>
     </div>
 </div>
+<partial name="_ForgotModal" />
+
+
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        window.ForgotPage = {
+            urls: {
+                send: '@Url.Action("ForgotSend", "Account")',
+                verify: '@Url.Action("ForgotVerify", "Account")',
+                reset: '@Url.Action("ForgotReset", "Account")'
+            }
+        };
+    </script>
+    <script src="~/js/forgot-password.js" asp-append-version="true"></script>
 }

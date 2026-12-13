@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Voting_app.Common;
 using Voting_app.Models;
+using Voting_app.Services;
 
 namespace Voting_app.Controllers
 {
@@ -9,6 +10,7 @@ namespace Voting_app.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly IPasswordResetService _reset;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
@@ -17,6 +19,7 @@ namespace Voting_app.Controllers
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _reset = reset;
         }
 
         #region Public actions
@@ -85,6 +88,22 @@ namespace Voting_app.Controllers
             await _signInManager.SignOutAsync();
             return RedirectToAction("Index", "Home");
         }
+
+        // The three steps of "Forgot password" (called by the card with fetch)
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotSend(string email) =>
+            Json(await _reset.SendCodeAsync(email));
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotVerify(string email, string code) =>
+            Json(await _reset.VerifyCodeAsync(email, code));
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotReset(
+            string email,
+            string token,
+            string newPassword
+        ) => Json(await _reset.ResetPasswordAsync(email, token, newPassword));
 
         public IActionResult AccessDenied() => View();
 
