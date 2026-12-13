@@ -194,10 +194,86 @@ const App = (() => {
             scope.querySelectorAll('.progress-bar[data-w]').forEach(bar => bar.style.width = bar.dataset.w + '%')));
     }
 
+    //Time left, short ("3d 4h left")
+    function timeLeft(endDate) {
+        const ms = new Date(endDate) - Date.now();
+        if (ms <= 0) return 'Ended';
+        const min = Math.floor(ms / 60000);
+        const hours = Math.floor(min / 60);
+        const days = Math.floor(hours / 24);
+        if (days >= 1) return `${days}d ${hours % 24}h left`;
+        if (hours >= 1) return `${hours}h ${min % 60}m left`;
+        return `${Math.max(min, 1)}m left`;
+    }
+
+    //The vote popup (the cards and the poll page share it)
+    // open(poll) needs: poll.id, poll.title, poll.options [{ id, text, imageUrl }]
+    // onVoted(poll, result) runs after the server saved the vote.
+    function initVoteModal(voteUrl, onVoted) {
+        const modal = new bootstrap.Modal(document.getElementById('voteModal'));
+        let current = null;
+
+        // With photos (Awards): a grid of photo tiles. Without photos: a simple list.
+        function optionHtml(option, index, withPhotos) {
+            const picture = !withPhotos ? ''
+                : option.imageUrl
+                    ? `<img class="vote-pic" src="${esc(option.imageUrl)}" alt="" />`
+                    : `<div class="vote-pic vote-pic-ph">${esc(firstLetter(option.text))}</div>`;
+
+            return `<label class="vote-choice ${withPhotos ? 'with-pic' : ''}" style="--i:${index}">
+                <input type="radio" name="choice" value="${Number(option.id)}" />
+                <span>${picture}${esc(option.text)}</span>
+            </label>`;
+        }
+
+        $('#vOptions').on('change', 'input', function () {
+            const option = current.options.find(o => o.id === Number(this.value));
+            $('#vNote').empty().append('Vote for ', $('<strong>').text(option.text), '? A vote cannot be changed.');
+            $('#vConfirm').prop('disabled', false);
+        });
+
+        $('#vConfirm').on('click', async function () {
+            const chosen = document.querySelector('#vOptions input:checked');
+            if (!current || !chosen) return;
+
+            const button = this;
+            button.disabled = true;
+            $('#vError').addClass('d-none');
+
+            const result = await post(voteUrl, { pollId: current.id, choiceId: chosen.value });
+
+            if (!result.success) {
+                $('#vError').text(result.message).removeClass('d-none');
+                button.disabled = false;
+                return;
+            }
+
+            modal.hide();
+            onVoted(current, result);
+        });
+
+        return {
+            open(poll) {
+                current = poll;
+                const withPhotos = poll.options.some(o => o.imageUrl);
+
+                $('#vTitle').text(poll.title);
+                $('#vNote').text('Only one vote is possible in this poll. Choose carefully: it cannot be changed.');
+                $('#vError').addClass('d-none');
+                $('#vConfirm').prop('disabled', true);
+                $('#vOptions')
+                    .toggleClass('vote-grid', withPhotos)
+                    .html(poll.options.map((o, i) => optionHtml(o, i, withPhotos)).join(''));
+
+                modal.show();
+            }
+        };
+    }
+
     return {
         esc, token, post, showMessage,
         firstLetter, formatDate, formatDateTime, toLocalInput,
         statusBadge, checkImageSize, growBars,
-        display, createTable, initPollDelete, pollActions
+        display, createTable, initPollDelete, pollActions, timeLeft, initVoteModal
     };
 })();
