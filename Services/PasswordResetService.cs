@@ -188,6 +188,7 @@ namespace Voting_app.Services
             {
                 _log.LogError(ex, "The confirmation email could not be sent.");
             }
+            _log.LogInformation("RESET: password changed for {Email}", user.Email);
 
             return new ResetResult { Success = true, Message = "Your password was changed." };
         }
