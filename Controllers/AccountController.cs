@@ -38,7 +38,7 @@ namespace Voting_app.Controllers
             var user = new ApplicationUser
             {
                 UserName = model.Username,
-                Email = model.Email,
+                Email = model.Email.Trim(),
                 FullName = model.FullName,
                 DateOfBirth = model.DateOfBirth,
             };

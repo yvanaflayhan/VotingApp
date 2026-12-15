@@ -12,7 +12,12 @@ namespace Voting_app.Models
         [Required, StringLength(50)]
         public string Username { get; set; } = string.Empty;
 
-        [Required, EmailAddress]
+        [Required(ErrorMessage = "Email is required.")]
+        [StringLength(100)]
+        [RegularExpression(
+            @"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$",
+            ErrorMessage = "Enter a valid email, like name@gmail.com."
+        )]
         public string Email { get; set; } = string.Empty;
 
         [Required]

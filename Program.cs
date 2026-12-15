@@ -16,6 +16,7 @@ builder
     .Services.AddIdentity<ApplicationUser, IdentityRole<long>>(options =>
     {
         options.SignIn.RequireConfirmedAccount = false;
+        options.User.RequireUniqueEmail = true;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
