@@ -1478,6 +1478,8 @@ img.avatar {
     width: 38px;
     height: 48px;
   }
+}
+
 /* Poll page */
 .poll-hero {
   display: flex;
@@ -1591,5 +1593,4 @@ img.avatar {
   margin: .6rem 0 0;
   font-size: .85rem;
   color: var(--muted);
-}
 }
