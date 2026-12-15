@@ -1,8 +1,20 @@
 namespace Voting_app.Models;
 
+public enum ResultsSort
+{
+    Newest = 0,
+    MostVotes = 1,
+    FewestVotes = 2,
+}
+
 public class ResultsRequest : DataTableRequest
 {
     public PollType? Type { get; set; }
+
+    // "Ended in the last N days". The service only accepts the values of ResultsRules.Periods.
+    public int? Days { get; set; }
+
+    public ResultsSort Sort { get; set; }
 }
 
 public record PagedResult<T>(int Total, int Filtered, List<T> Items);

@@ -30,52 +30,66 @@ public class ResultsService : IResultsService
         bool isAdmin
     )
     {
-        // Finished polls of the last KeepDays days, optionally of one type
+        // 1) What this person is ALLOWED to see. The filters can only narrow it down.
         var since = nowUtc.AddDays(-ResultsRules.KeepDays);
+        var allowed = _db.Polls.Where(p => p.IsActive && p.EndDate <= nowUtc && p.EndDate > since);
 
-        var finished = _db.Polls.Where(p => p.IsActive && p.EndDate <= nowUtc && p.EndDate > since);
-
-        if (request.Type != null)
-            finished = finished.Where(p => p.Type == request.Type);
-
-        // Admin sees all, a user sees Community polls they voted in, guests see nothing
         if (!isAdmin)
         {
-            finished = finished.Where(p => p.Type == PollType.Community);
+            allowed = allowed.Where(p => p.Type == PollType.Community);
 
-            finished =
+            allowed =
                 userId == null
-                    ? finished.Where(p => false)
-                    : finished.Where(p =>
+                    ? allowed.Where(p => false)
+                    : allowed.Where(p =>
                         _db.Votes.Any(v => v.PollId == p.Id && v.UserId == userId)
                     );
         }
 
-        var total = await finished.CountAsync();
+        var total = await allowed.CountAsync();
 
-        // Search on the title
-        var filteredQuery = finished;
+        // 2) The filters the person chose
+        var filteredQuery = allowed;
+
+        if (request.Type != null)
+            filteredQuery = filteredQuery.Where(p => p.Type == request.Type);
+
+        if (request.Days is { } days && ResultsRules.Periods.Contains(days))
+        {
+            var from = nowUtc.AddDays(-days);
+            filteredQuery = filteredQuery.Where(p => p.EndDate > from);
+        }
 
         if (!string.IsNullOrWhiteSpace(request.SearchPattern))
-        {
             filteredQuery = filteredQuery.Where(p =>
                 EF.Functions.ILike(p.Title, request.SearchPattern)
             );
-        }
 
         var filtered = await filteredQuery.CountAsync();
 
-        // Polls of this page, newest ending first
-        var ordered = filteredQuery.OrderByDescending(p => p.EndDate).ThenBy(p => p.Id);
+        // 3) The order. Users can only sort by newest, because sorting by votes would reveal the ranking.
+        var sort = isAdmin ? request.Sort : ResultsSort.Newest;
 
+        IOrderedQueryable<Poll> ordered = sort switch
+        {
+            ResultsSort.MostVotes => filteredQuery
+                .OrderByDescending(p => _db.Votes.Count(v => v.PollId == p.Id))
+                .ThenByDescending(p => p.EndDate),
+            ResultsSort.FewestVotes => filteredQuery
+                .OrderBy(p => _db.Votes.Count(v => v.PollId == p.Id))
+                .ThenByDescending(p => p.EndDate),
+            _ => filteredQuery.OrderByDescending(p => p.EndDate),
+        };
+
+        // 4) The polls of this page
         var page = await ordered
+            .ThenBy(p => p.Id)
             .Skip(request.SafeStart)
             .Take(request.SafeLength)
             .Include(p => p.Choices)
             .AsNoTracking()
             .ToListAsync();
 
-        // Votes per choice for all polls of this page
         var counts = await _db.Votes.CountByChoiceAsync(page.Select(p => p.Id).ToList());
 
         return new PagedResult<PollResultItem>(
@@ -96,25 +110,22 @@ public class ResultsService : IResultsService
     )
     {
         var choices = PollResults.Build(poll.Choices, counts);
-
         PollResults.MarkWinners(choices);
-
         var total = choices.Sum(c => c.Votes);
 
         List<OptionResult> shown;
-
         if (isAdmin)
         {
             shown = choices.OrderByDescending(c => c.Votes).ThenBy(c => c.Text).ToList();
         }
         else
         {
+            // Users see the winner, but never the numbers (IsWinner stays)
             foreach (var c in choices)
             {
                 c.Votes = 0;
                 c.Percent = 0;
             }
-
             shown = choices.OrderBy(c => c.Id).ToList();
         }
 
