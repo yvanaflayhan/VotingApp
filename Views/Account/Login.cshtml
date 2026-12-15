@@ -13,7 +13,12 @@
 
             <form asp-action="Login" method="post">
                 <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                {
+                    <div class="alert alert-danger border-0 rounded-4 py-2 text-center" role="alert">
+                        @ViewData.ModelState[string.Empty]!.Errors[0].ErrorMessage
+                    </div>
+                }
 
                 <div class="form-floating mb-3">
                     <input asp-for="Username" class="form-control" placeholder="Username" />

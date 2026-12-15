@@ -58,7 +58,11 @@ namespace Voting_app.Controllers
         }
 
         [HttpGet]
-        public IActionResult Login() => View();
+        public IActionResult Login(string? returnUrl = null)
+        {
+            ViewData["ReturnUrl"] = returnUrl;
+            return View();
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -78,16 +82,18 @@ namespace Voting_app.Controllers
             );
 
             if (result.Succeeded)
-                return RedirectToAction("Index", "Dashboard");
             {
+                // The page they wanted before the login, if it is on our site
                 if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                     return LocalRedirect(returnUrl);
 
                 return RedirectToAction("Index", "Dashboard");
             }
 
+            // The same message for a wrong username or a wrong password
             ModelState.AddModelError(string.Empty, "Wrong username or password.");
             ViewData["ReturnUrl"] = returnUrl;
+            model.Password = string.Empty;
             return View(model);
         }
 
