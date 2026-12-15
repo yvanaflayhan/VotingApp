@@ -1,6 +1,6 @@
 // The polls page for users and guests: one card per row, loaded with DataTables (server-side).
 (() => {
-    const { esc, post, statusBadge, formatDate, formatDateTime, firstLetter, display, pollActions, growBars } = App;
+    const { esc, statusBadge, formatDate, formatDateTime, firstLetter, display, pollActions, growBars, timeLeft } = App;
     const cfg = window.PollsPage;
 
     const PAGE_SIZE = 4;
@@ -9,7 +9,6 @@
     const CARDS_DOM = 'rt<"d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4"ip>';
 
     const polls = {};                // poll id -> poll data, so a card can redraw itself
-    let current = null;              // the poll shown in the vote popup
 
     //Pieces of a card
 
@@ -25,9 +24,7 @@
         return `<div class="opt-line ${isMine ? 'mine' : ''}">
             <div class="opt-top">
                 <span class="opt-name">${photo}<span class="opt-text">${esc(option.text)}</span>${yourVote}</span>
-                <span class="text-muted">${Number(option.percent)}%</span>
             </div>
-            <div class="progress"><div class="progress-bar" style="width:0" data-w="${Number(option.percent)}"></div></div>
         </div>`;
     }
 
@@ -46,13 +43,12 @@
     // The bottom right of the card: a button or a short note, depending on the situation
     function actionHtml(poll) {
         if (!poll.options.length) return note('No options yet');
-        if (poll.myChoiceId != null) return note('&#10003; You voted');
+        if (poll.myChoiceId != null) return '<button type="button" class="btn btn-secondary rounded-pill px-4" disabled>&#10003; Voted</button>';
         if (poll.status === 'Closed') return note('This poll is closed');
         if (poll.status === 'Upcoming') return note(`Starts ${esc(formatDateTime(poll.startDate))}`);
         if (!cfg.isAuth) return `<a class="btn btn-primary rounded-pill px-4" href="${cfg.urls.login}">Log in to vote</a>`;
         return '<button type="button" class="btn btn-primary rounded-pill px-4 vote-open">Vote</button>';
     }
-
 
     function cardHtml(poll) {
         const url = `${cfg.urls.details}/${Number(poll.id)}`;
@@ -74,8 +70,8 @@
                 <div class="poll-bottom">
                     <div class="poll-meta">
                         <span>${Number(poll.choices)} choices</span>
-                        <span>${Number(poll.votes)} votes</span>
                         <span>Ends ${esc(formatDate(poll.endDate))}</span>
+                        ${poll.status === 'Open' ? `<span>${esc(timeLeft(poll.endDate))}</span>` : ''}
                     </div>
                     <div class="poll-action">${actionHtml(poll)}</div>
                 </div>
@@ -87,10 +83,7 @@
     function redrawCard(poll) {
         const old = document.querySelector(`.poll-card[data-id="${poll.id}"]`);
         if (!old) return;
-
-        const fresh = $(cardHtml(poll))[0];
-        old.replaceWith(fresh);
-        growBars(fresh);
+        old.replaceWith($(cardHtml(poll))[0]);
     }
 
     //The table
@@ -99,7 +92,11 @@
         url: cfg.urls.list,
         pageLength: PAGE_SIZE,
         dom: CARDS_DOM,
-        extraData: () => ({ type: cfg.type, mine: cfg.mine }),
+        extraData: () => ({
+            type: cfg.type,
+            mine: cfg.mine,
+            waiting: !!cfg.waiting
+        }),
         language: {
             emptyTable: cfg.mine ? 'You have not created any poll yet.' : 'No polls yet.',
             zeroRecords: 'No polls found.',
@@ -113,66 +110,21 @@
         drawCallback: () => growBars(document.getElementById('pollsTable'))
     });
 
-    //The vote popup
+    //The vote popup (shared code in site.js)
 
-    const voteModal = new bootstrap.Modal(document.getElementById('voteModal'));
-
-    // With photos (Awards): a grid of photo tiles. Without photos: a simple list.
-    function voteOptionHtml(option, index, withPhotos) {
-        const picture = !withPhotos ? ''
-            : option.imageUrl
-                ? `<img class="vote-pic" src="${esc(option.imageUrl)}" alt="" />`
-                : `<div class="vote-pic vote-pic-ph">${esc(firstLetter(option.text))}</div>`;
-
-        return `<label class="vote-choice ${withPhotos ? 'with-pic' : ''}" style="--i:${index}">
-            <input type="radio" name="choice" value="${Number(option.id)}" />
-            <span>${picture}${esc(option.text)}</span>
-        </label>`;
-    }
-
-    $('#pollsTable').on('click', '.vote-open', function () {
-        current = polls[this.closest('.poll-card').dataset.id];
-        const withPhotos = current.options.some(o => o.imageUrl);
-
-        $('#vTitle').text(current.title);
-        $('#vNote').text('Choose one option. A vote cannot be changed.');
-        $('#vError').addClass('d-none');
-        $('#vConfirm').prop('disabled', true);
-        $('#vOptions')
-            .toggleClass('vote-grid', withPhotos)
-            .html(current.options.map((o, i) => voteOptionHtml(o, i, withPhotos)).join(''));
-
-        voteModal.show();
-    });
-
-    $('#vOptions').on('change', 'input', function () {
-        const option = current.options.find(o => o.id === Number(this.value));
-        // .text() on a new element: the option text is never read as HTML
-        $('#vNote').empty().append('Vote for ', $('<strong>').text(option.text), '? A vote cannot be changed.');
-        $('#vConfirm').prop('disabled', false);
-    });
-
-    $('#vConfirm').on('click', async function () {
-        const poll = current;
-        const chosen = document.querySelector('#vOptions input:checked');
-        if (!poll || !chosen) return;
-
-        const button = this;
-        button.disabled = true;
-        $('#vError').addClass('d-none');
-
-        const result = await post(cfg.urls.vote, { pollId: poll.id, choiceId: chosen.value });
-
-        if (!result.success) {
-            $('#vError').text(result.message).removeClass('d-none');
-            button.disabled = false;
+    const voteBox = App.initVoteModal(cfg.urls.vote, (poll, result) => {
+        if (cfg.waiting) {
+            table.ajax.reload(null, false);
             return;
         }
 
-        // The server answers with the fresh results: redraw only this card
-        Object.assign(poll, { myChoiceId: result.myChoiceId, options: result.options, votes: result.votes });
-        voteModal.hide();
+        // The server answers with the fresh options (without numbers): redraw only this card
+        Object.assign(poll, { myChoiceId: result.myChoiceId, options: result.options });
         redrawCard(poll);
+    });
+
+    $('#pollsTable').on('click', '.vote-open', function () {
+        voteBox.open(polls[this.closest('.poll-card').dataset.id]);
     });
 
     //Delete (only your own polls show the button)

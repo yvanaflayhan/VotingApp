@@ -46,6 +46,7 @@
 
                             @if (isAuthenticated)
                             {
+                                <!-- Dashboard is the first link -->
                                 <li class="nav-item">
                                     <a class="nav-link @Active("Dashboard", "Index")" asp-controller="Dashboard"
                                        asp-action="Index">Dashboard</a>
@@ -78,17 +79,25 @@
                                            asp-action="Awards">Awards</a>
                                     </li>
 
-                                    <li class="nav-item">
-                                        <a class="nav-link @Active("Polls", "Results")" asp-controller="Polls"
-                                           asp-action="Results">Results</a>
-                                    </li>
+                                    @if (isAuthenticated)
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link @Active("Polls", "Results")" asp-controller="Polls"
+                                               asp-action="Results">Results</a>
+                                        </li>
+                                    }
 
                                     @if (isAdmin)
                                     {
-                                        <li class="nav-item">
-                                            <a class="nav-link @Active("Admin", "Users")" asp-controller="Admin"
-                                               asp-action="Users">Users</a>
-                                        </li>
+                                        @if (isAuthenticated)
+                                        {
+                                            <li class="nav-item">
+                                                <a class="nav-link @Active("Admin", "Users")" asp-controller="Admin"
+                                                   asp-action="Users">Users</a>
+                                            </li>
+                                        
+                                        }
+                                    
                                     }
 
                                     @if (isAuthenticated)

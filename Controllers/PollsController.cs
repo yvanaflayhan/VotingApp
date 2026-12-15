@@ -25,6 +25,7 @@ namespace Voting_app.Controllers
         public IActionResult Awards() => ShowPolls(PollType.Awards);
 
         // "Results": the finished polls and their winners (the data comes later, by AJAX)
+        [Authorize]
         public IActionResult Results() => View();
 
         // "My polls" is for users. The admin manages polls from the tables.
@@ -43,12 +44,13 @@ namespace Voting_app.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> List([FromForm] PollTableRequest request)
         {
-            if (request.Mine && CurrentUserId == null)
+            if ((request.Mine || request.Waiting) && CurrentUserId == null)
                 return Forbid();
 
             return Json(await _polls.GetListAsync(request, CurrentUserId, IsAdmin));
         }
 
+        [Authorize]
         [HttpPost] // The data of the Results page: finished polls with their winners (called by DataTables)
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResultsList([FromForm] ResultsRequest request)
@@ -155,6 +157,17 @@ namespace Voting_app.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id) =>
             ToJson(await _polls.DeleteAsync(id, RequiredUserId, IsAdmin));
+
+        [Authorize]
+        public IActionResult Waiting()
+        {
+            if (IsAdmin)
+                return RedirectToAction(nameof(Community));
+
+            ViewBag.Type = PollType.Community;
+            ViewBag.Waiting = true;
+            return View("Cards");
+        }
 
         #endregion
 

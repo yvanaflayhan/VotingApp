@@ -29,12 +29,7 @@ namespace Voting_app.Services
             _db = db;
         }
 
-        public async Task<VoteResult> VoteAsync(
-            int pollId,
-            int choiceId,
-            long userId,
-            bool isAdmin
-        )
+        public async Task<VoteResult> VoteAsync(int pollId, int choiceId, long userId, bool isAdmin)
         {
             // Admins manage polls, they do not vote
             if (isAdmin)
@@ -91,8 +86,8 @@ namespace Voting_app.Services
             {
                 Message = "Your vote was saved.",
                 MyChoiceId = choiceId,
-                Votes = options.Sum(o => o.Votes),
-                Options = options,
+                Votes = 0, // admins cannot vote, so this is always a user
+                Options = VoteVisibility.Hide(options),
             };
         }
 

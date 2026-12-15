@@ -1,7 +1,71 @@
+@model UserDashboard
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "My dashboard";
 }
 
 <div class="dash-head">
-    <h1>Dashboard</h1>
+    <h1>My dashboard</h1>
+    <span class="stat-chip">Your activity</span>
 </div>
+
+<div class="stat-grid">
+    <partial name="_StatCard" model='("My votes", Model.MyVotes, (string?)null)' />
+    <partial name="_StatCard" model='("Waiting for my vote", Model.WaitingForMe, Url.Action("Waiting", "Polls"))' />
+    <partial name="_StatCard" model='("My polls", Model.MyPolls, (string?)null)' />
+</div>
+
+<div class="dash-grid">
+    <div class="dash-wide">
+        <partial name="_ChartBox" model='("My votes (last 30 days)", "chartMyActivity")' />
+    </div>
+
+    <div class="dash-card">
+        <h2 class="dash-card-title">Waiting for my vote</h2>
+        @if (Model.WaitingList.Count == 0)
+        {
+            <p class="dash-empty">You voted in every open poll. 🎉</p>
+        }
+        else
+        {
+            <ul class="dash-list">
+                @foreach (var p in Model.WaitingList)
+                {
+                    <li>
+                        <a asp-controller="Polls" asp-action="Details" asp-route-id="@p.Id">@p.Title</a>
+                        <span class="dash-meta">ends @p.EndDate.ToString("MMM d")</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <div class="dash-card">
+        <h2 class="dash-card-title">My recent votes</h2>
+        @if (Model.RecentVotes.Count == 0)
+        {
+            <p class="dash-empty">You have not voted yet.</p>
+        }
+        else
+        {
+            <ul class="dash-list">
+                @foreach (var v in Model.RecentVotes)
+                {
+                    <li>
+                        <a asp-controller="Polls" asp-action="Details" asp-route-id="@v.PollId">@v.Title</a>
+                        <span class="dash-meta">voted @v.VotedAt.ToString("MMM d") · @(v.EndDate <= DateTime.UtcNow ? "finished" : "open")</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        window.DashboardPage = {
+            myActivity: @Json.Serialize(Model.MyActivity)
+        };
+    </script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}
