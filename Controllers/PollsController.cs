@@ -25,6 +25,7 @@ namespace Voting_app.Controllers
         public IActionResult Awards() => ShowPolls(PollType.Awards);
 
         // "Results": the finished polls and their winners (the data comes later, by AJAX)
+        [Authorize]
         public IActionResult Results() => View();
 
         // "My polls" is for users. The admin manages polls from the tables.
@@ -49,6 +50,7 @@ namespace Voting_app.Controllers
             return Json(await _polls.GetListAsync(request, CurrentUserId, IsAdmin));
         }
 
+        [Authorize]
         [HttpPost] // The data of the Results page: finished polls with their winners (called by DataTables)
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResultsList([FromForm] ResultsRequest request)
