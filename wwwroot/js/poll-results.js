@@ -33,17 +33,22 @@
                 <div class="result-label">${tie ? `Tie between ${winners.length}` : 'Winner'}</div>
                 ${names}
             </div>
-            <div class="result-score"><strong>${Number(best.percent)}%</strong>${Number(best.votes)} votes</div>
+            ${cfg.isAdmin
+                ? `<div class="result-score"><strong>${Number(best.percent)}%</strong>${Number(best.votes)} votes</div>`
+                : ''}
         </div>`;
     }
 
     function choiceHtml(c) {
+        const numbers = cfg.isAdmin ? `<span class="text-muted">${Number(c.votes)} · ${Number(c.percent)}%</span>` : '';
+        const bar = cfg.isAdmin
+            ? `<div class="progress"><div class="progress-bar" style="width:0" data-w="${Number(c.percent)}"></div></div>` : '';
         return `<div class="opt-line ${c.isWinner ? 'is-winner' : ''}">
             <div class="opt-top">
                 <span class="opt-name">${thumb(c)}<span class="opt-text">${esc(c.text)}</span></span>
-                <span class="text-muted">${Number(c.votes)} · ${Number(c.percent)}%</span>
+                ${numbers}
             </div>
-            <div class="progress"><div class="progress-bar" style="width:0" data-w="${Number(c.percent)}"></div></div>
+            ${bar}
         </div>`;
     }
 
@@ -65,7 +70,7 @@
                 <div class="poll-bottom">
                     <div class="poll-meta">
                         <span>${poll.choices.length} choices</span>
-                        <span>${Number(poll.totalVotes)} votes</span>
+                        ${cfg.isAdmin ? `<span>${Number(poll.totalVotes)} votes</span>` : ''}
                         <span>Ended ${esc(formatDate(poll.endedAt))}</span>
                     </div>
                 </div>

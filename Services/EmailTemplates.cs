@@ -19,6 +19,13 @@ namespace Voting_app.Services
                    <p style='margin:0;color:#6b7280;font-size:14px'>If you did not ask for it, you can ignore this email. Your password stays the same.</p>"
             );
 
+        public static string NoAccount() =>
+            Frame(
+                "No account found",
+                @"<p style='margin:0 0 14px'>Someone asked to reset the password for this email, but there is no VotingApp account with it.</p>
+                  <p style='margin:0;color:#6b7280;font-size:14px'>If it was you, try another email or register a new account. If not, ignore this message.</p>"
+            );
+
         public static string PasswordChanged(string userName) =>
             Frame(
                 "Your password was changed",

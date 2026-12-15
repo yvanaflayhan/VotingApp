@@ -57,11 +57,22 @@ namespace Voting_app.Services
         {
             var now = DateTime.UtcNow;
 
-            var query = _db.Polls.AsNoTracking().Where(p => p.IsActive && p.Type == request.Type);
+            var query = _db.Polls.AsNoTracking().Where(p => p.IsActive);
+
+            if (!request.Waiting)
+                query = query.Where(p => p.Type == request.Type);
 
             // "My polls": the user id comes from the cookie, never from the request
             if (request.Mine)
                 query = query.Where(p => p.CreatorId == userId);
+
+            if (request.Waiting)
+                query = query.Where(p =>
+                    p.StartDate <= now
+                    && p.EndDate > now
+                    && p.CreatorId != userId
+                    && !_db.Votes.Any(v => v.PollId == p.Id && v.UserId == userId)
+                );
 
             var total = await query.CountAsync();
 
@@ -138,7 +149,6 @@ namespace Voting_app.Services
                 EndDate = poll.EndDate,
                 Status = PollStatus.Of(poll, DateTime.UtcNow),
                 CreatorName = poll.Creator?.UserName ?? "",
-                CreatorId = poll.CreatorId,
                 TotalVotes = isAdmin ? options.Sum(o => o.Votes) : 0,
                 IsAuthenticated = userId != null,
                 MyChoiceId = myChoiceId,

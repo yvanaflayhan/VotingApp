@@ -4,5 +4,6 @@ namespace Voting_app.Models
     {
         public PollType Type { get; set; }
         public bool Mine { get; set; }
+        public bool Waiting { get; set; }
     }
 }

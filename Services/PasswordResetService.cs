@@ -52,65 +52,72 @@ namespace Voting_app.Services
         public async Task<ResetResult> SendCodeAsync(string email)
         {
             email = (email ?? "").Trim();
-            if (email.Length == 0)
-                return Fail("Enter your email.");
+            if (!email.Contains('@'))
+                return Fail("Enter a valid email.");
 
             var answer = new ResetResult
             {
                 Success = true,
-                Message =
-                    "If this email has an account, we sent a 6-digit code. It is valid for 10 minutes.",
+                Message = $"We sent an email to {email}. Check your inbox and your spam folder.",
             };
-
-            var user = await _userManager.FindByEmailAsync(email);
-            if (user == null)
-            {
-                _log.LogWarning("RESET: no user has the email {Email}", email);
-                return answer;
-            }
-
-            var now = DateTime.UtcNow;
-            var row = await _db.PasswordResetCodes.FirstOrDefaultAsync(r => r.UserId == user.Id);
-
-            // Too soon after the last code: do nothing
-            if (row != null && row.CreatedAt > now.AddSeconds(-ResendSeconds))
-            {
-                _log.LogWarning(
-                    "RESET: skipped, the last code was sent less than {S}s ago",
-                    ResendSeconds
-                );
-                return answer;
-            }
-
-            var code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
-
-            if (row == null)
-            {
-                row = new PasswordResetCode { UserId = user.Id };
-                _db.PasswordResetCodes.Add(row);
-            }
-            row.CodeHash = _userManager.PasswordHasher.HashPassword(user, code); // the real code is never saved
-            row.ExpiresAt = now.AddMinutes(CodeMinutes);
-            row.Attempts = 0;
-            row.CreatedAt = now;
-            await _db.SaveChangesAsync();
 
             try
             {
+                var user = await _userManager.FindByEmailAsync(email);
+
+                if (user == null)
+                {
+                    await _email.SendAsync(
+                        email,
+                        "VotingApp: no account with this email",
+                        EmailTemplates.NoAccount()
+                    );
+                    _log.LogInformation("RESET: 'no account' email sent to {Email}", email);
+                    return answer;
+                }
+
+                var now = DateTime.UtcNow;
+                var row = await _db.PasswordResetCodes.FirstOrDefaultAsync(r =>
+                    r.UserId == user.Id
+                );
+
+                // Asked again within a minute: do not send a second code
+                if (row != null && row.CreatedAt > now.AddSeconds(-ResendSeconds))
+                {
+                    _log.LogWarning(
+                        "RESET: skipped, last code was less than {S}s ago",
+                        ResendSeconds
+                    );
+                    return answer;
+                }
+
+                var code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
+
+                if (row == null)
+                {
+                    row = new PasswordResetCode { UserId = user.Id };
+                    _db.PasswordResetCodes.Add(row);
+                }
+                row.CodeHash = _userManager.PasswordHasher.HashPassword(user, code);
+                row.ExpiresAt = now.AddMinutes(CodeMinutes);
+                row.Attempts = 0;
+                row.CreatedAt = now;
+                await _db.SaveChangesAsync();
+
                 await _email.SendAsync(
                     user.Email!,
                     $"{code} is your VotingApp code",
                     EmailTemplates.ResetCode(user.UserName ?? "", code, CodeMinutes)
                 );
-                _log.LogInformation("RESET: email sent to {Email}", user.Email);
+
+                _log.LogInformation("RESET: code email sent to {Email}", user.Email);
+                return answer;
             }
             catch (Exception ex)
             {
-                // Look in the "dotnet run" window if no email arrives
-                _log.LogError(ex, "The reset email could not be sent.");
+                _log.LogError(ex, "RESET: the email could not be sent");
+                return Fail("We could not send the email. Check the email settings and try again.");
             }
-
-            return answer;
         }
 
         // Step 2: check the code. On success, Identity gives a token for step 3.

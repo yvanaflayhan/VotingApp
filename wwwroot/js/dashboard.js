@@ -94,4 +94,5 @@
     draw('chartTopPolls', cfg.topPolls, bars('Votes', true));
     draw('chartTopVoters', cfg.topVoters, bars('Votes', false));
     draw('chartNewUsers', cfg.newUsers, line('New users', 4));
+    draw('chartMyActivity', cfg.myActivity, line('My votes', 0));
 })();

@@ -29,16 +29,24 @@
 
 @if (User.IsAdmin())
 {
-    <ul class="nav nav-pills result-tabs mb-3" id="resultTabs">
-        <li class="nav-item"><button type="button" class="nav-link active" data-type="">All</button></li>
-        <li class="nav-item"><button type="button" class="nav-link" data-type="Community">Community</button></li>
-        <li class="nav-item"><button type="button" class="nav-link" data-type="Awards">Awards</button></li>
-    </ul>
-    
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
+
+        <ul class="nav nav-pills result-tabs mb-0" id="resultTabs">
+            <li class="nav-item"><button type="button" class="nav-link active" data-type="">All</button></li>
+            <li class="nav-item"><button type="button" class="nav-link" data-type="Community">Community</button></li>
+            <li class="nav-item"><button type="button" class="nav-link" data-type="Awards">Awards</button></li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+            <label for="resultsSort" class="small text-muted">Sort by:</label>
+            <select id="resultsSort" class="form-select form-select-sm" style="width: 160px;">
+                <option value="Newest">Newest</option>
+                <option value="MostVotes">Most votes</option>
+            </select>
+        </div>
+
+    </div>
 }
-
-
-
 <div class="cards-wrap">
     <table id="resultsTable" class="cards-table"></table>
 </div>
@@ -48,6 +56,7 @@
     <script>
         window.ResultsPage = {
             emptyText: '@emptyText',
+            isAdmin: @(User.IsAdmin() ? "true" : "false"),
             urls: {
                 list: '@Url.Action("ResultsList", "Polls")',
                 details: '@Url.Action("Details", "Polls")'
