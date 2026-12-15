@@ -2,11 +2,12 @@
     ViewData["Title"] = "Results";
 
     var isAuth = User.Identity?.IsAuthenticated == true;
-    var intro = User.IsAdmin()
-    ? $"All the polls that ended in the last {ResultsRules.KeepDays} days."
-    : isAuth
-        ? $"The Community polls you voted in that ended in the last {ResultsRules.KeepDays} days."
-        : "Log in to see the results of the polls you voted in.";
+    var isAdmin = User.IsAdmin();
+    var intro = isAdmin
+        ? $"All the polls that ended in the last {ResultsRules.KeepDays} days."
+        : isAuth
+            ? $"The Community polls you voted in that ended in the last {ResultsRules.KeepDays} days."
+            : "Log in to see the results of the polls you voted in.";
     var emptyText = isAuth ? "No finished polls to show yet." : "Log in to see your results.";
 }
 
@@ -27,26 +28,49 @@
 
 <p class="text-muted small mb-3">@intro</p>
 
-@if (User.IsAdmin())
+@if (isAdmin)
 {
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
+    <ul class="nav nav-pills result-tabs mb-3" id="resultTabs">
+        <li class="nav-item"><button type="button" class="nav-link active" data-type="">All</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" data-type="Community">Community</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" data-type="Awards">Awards</button></li>
+    </ul>
+}
 
-        <ul class="nav nav-pills result-tabs mb-0" id="resultTabs">
-            <li class="nav-item"><button type="button" class="nav-link active" data-type="">All</button></li>
-            <li class="nav-item"><button type="button" class="nav-link" data-type="Community">Community</button></li>
-            <li class="nav-item"><button type="button" class="nav-link" data-type="Awards">Awards</button></li>
-        </ul>
-
-        <div class="d-flex align-items-center gap-2">
-            <label for="resultsSort" class="small text-muted">Sort by:</label>
-            <select id="resultsSort" class="form-select form-select-sm" style="width: 160px;">
-                <option value="Newest">Newest</option>
-                <option value="MostVotes">Most votes</option>
+@if (isAuth)
+{
+    <div class="result-filters">
+        <div>
+            <label for="filterDays">Period</label>
+            <select id="filterDays" class="form-select form-select-sm d-inline-block">
+                @foreach (var d in ResultsRules.Periods.OrderBy(x => x))
+                {
+                    <option value="@d" selected="@(d == ResultsRules.KeepDays)">Last @d days</option>
+                }
             </select>
         </div>
-
+        @if (isAdmin)
+        {
+            <div>
+                <label for="filterSort">Sort by</label>
+                <select id="filterSort" class="form-select form-select-sm d-inline-block">
+                    <option value="Newest">Newest first</option>
+                    <option value="MostVotes">Most votes</option>
+                    <option value="FewestVotes">Fewest votes</option>
+                </select>
+            </div>
+        }
+        <div>
+            <label for="filterPageSize">Show</label>
+            <select id="filterPageSize" class="form-select form-select-sm d-inline-block">
+                <option value="4" selected>4 per page</option>
+                <option value="8">8 per page</option>
+                <option value="12">12 per page</option>
+            </select>
+        </div>
     </div>
 }
+
 <div class="cards-wrap">
     <table id="resultsTable" class="cards-table"></table>
 </div>
@@ -56,7 +80,7 @@
     <script>
         window.ResultsPage = {
             emptyText: '@emptyText',
-            isAdmin: @(User.IsAdmin() ? "true" : "false"),
+            isAdmin: @(isAdmin ? "true" : "false"),
             urls: {
                 list: '@Url.Action("ResultsList", "Polls")',
                 details: '@Url.Action("Details", "Polls")'
