@@ -15,13 +15,18 @@ namespace Voting_app.Controllers
         }
 
         // One address, two pages: the role decides which one
-        // The admin sees the numbers. Users get an empty page for now.
         public async Task<IActionResult> Index()
         {
-            if (!IsAdmin)
-                return View("User");
+            var now = DateTime.UtcNow;
 
-            return View("Admin", await _dashboard.GetAdminAsync(DateTime.UtcNow));
+            if (IsAdmin)
+                return View("Admin", await _dashboard.GetAdminAsync(now));
+
+            // [Authorize] means this is never null, but the compiler can't know that
+            if (CurrentUserId is not { } userId)
+                return Challenge(); // sends the person to the login page
+
+            return View("User", await _dashboard.GetUserAsync(userId, now));
         }
     }
 }
