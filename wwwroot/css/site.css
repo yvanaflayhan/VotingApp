@@ -1614,3 +1614,166 @@ img.avatar {
   font-size: .85rem;
   color: var(--muted);
 }
+
+/* ===== 17. Mobile fixes ===== */
+
+/* Never allow the page to scroll sideways */
+html, body {
+  overflow-x: hidden;
+}
+
+img, canvas {
+  max-width: 100%;
+}
+
+/* Grid children must be allowed to shrink, or charts and long titles push the page wider */
+.dash-grid>*, .stat-grid>*, .profile-grid>* {
+  min-width: 0;
+}
+
+.dash-list li {
+  flex-wrap: wrap;
+}
+
+.dash-list a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The search box was a fixed 260px */
+.search-group {
+  width: 100%;
+}
+
+.search-group .search-input {
+  width: auto;
+  max-width: none;
+  flex: 1 1 auto;
+}
+
+@media (max-width: 767.98px) {
+  .site-nav {
+    padding: .5rem 0;
+    margin-bottom: 1rem;
+  }
+
+  .site-nav .navbar-nav {
+    padding-top: .5rem;
+  }
+
+  h2.fw-bold {
+    font-size: 1.5rem;
+  }
+
+  .dash-head h1 {
+    font-size: 1.5rem;
+  }
+
+  /* Cards: smaller numbers, two per row */
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 14px 16px;
+  }
+
+  .stat-value {
+    font-size: 1.6rem;
+  }
+
+  .dash-chart {
+    height: 220px;
+  }
+
+  .dash-card {
+    padding: 16px;
+  }
+
+  /* Poll cards */
+  .poll-content {
+    padding: 1rem;
+  }
+
+  .poll-head {
+    flex-wrap: wrap;
+  }
+
+  /* Results */
+  .result-winner {
+    flex-wrap: wrap;
+  }
+
+  .result-score {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .result-filters {
+    gap: 8px 12px;
+  }
+
+  /* Poll page */
+  .poll-hero {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .poll-hero-photo {
+    width: 100%;
+    height: 220px;
+  }
+
+  .hero-times .info-box {
+    flex: 1 1 100%;
+  }
+
+  /* Profile */
+  .profile-banner {
+    height: 90px;
+  }
+
+  .profile-hero-body {
+    padding: 0 16px 18px;
+    gap: 12px;
+  }
+
+  .profile-photo-wrap {
+    margin-top: -48px;
+  }
+
+  .profile-photo {
+    width: 96px;
+    height: 96px;
+  }
+
+  /* Tables inside a card: smaller padding */
+  .users-card table.users-table.dataTable>tbody>tr>td,
+  .users-card table.users-table.dataTable>thead>tr>th {
+    padding: .7rem .75rem;
+  }
+
+  /* Popups */
+  .confirm-modal .modal-body {
+    padding: 1.5rem !important;
+  }
+
+  .vote-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .vote-pic {
+    width: 72px;
+    height: 72px;
+  }
+
+  /* Forms */
+  .create-card .card-body {
+    padding: 1.25rem !important;
+  }
+
+  .choice-row {
+    gap: .4rem;
+  }
+}

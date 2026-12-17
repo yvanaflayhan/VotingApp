@@ -32,13 +32,13 @@
         columns: [
             { title: 'Poll', data: 'title', width: '32%', render: display(pollCell) },
             {
-                title: 'Created by', data: 'creatorName', width: '14%',
+                title: 'Created by', data: 'creatorName', width: '14%', className: 'd-none d-lg-table-cell',
                 render: display(p => p.creatorName
                     ? `<a class="row-link" href="${cfg.profile}/${Number(p.creatorId)}">${esc(p.creatorName)}</a>` : '')
             },
             { title: 'Choices', data: 'choices', width: '8%', className: 'text-center' },
-            { title: 'Votes', data: 'votes', width: '8%', className: 'text-center' },
-            { title: 'Ends', data: 'endDate', width: '16%', render: display(p => esc(formatDateTime(p.endDate))) },
+            { title: 'Votes', data: 'votes', width: '8%', className: 'text-center d-none d-md-table-cell' },
+            { title: 'Ends', data: 'endDate', width: '16%', className: 'd-none d-md-table-cell', render: display(p => esc(formatDateTime(p.endDate))) },
             { title: 'Status', data: 'status', width: '10%', className: 'text-center', render: display(p => statusBadge(p.status)) },
             {
                 title: '', data: 'id', width: '12%', className: 'text-end',
