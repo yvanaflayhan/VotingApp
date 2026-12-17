@@ -33,9 +33,7 @@ namespace Voting_app.Services
 
         public async Task SendAsync(string to, string subject, string html)
         {
-            var from = string.IsNullOrWhiteSpace(_settings.User)
-                ? _settings.FromAddress
-                : _settings.User;
+            var from = _settings.FromAddress;
 
             var message = new MimeMessage();
             message.From.Add(new MailboxAddress(_settings.FromName, from));

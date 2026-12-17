@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Voting_app.Data;
@@ -5,6 +6,11 @@ using Voting_app.Models;
 using Voting_app.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Hosts like Render give the port in the PORT variable
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrEmpty(port))
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
 #region Services
 
@@ -25,19 +31,25 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/AccessDenied";
-    options.ExpireTimeSpan = TimeSpan.FromDays(7); // the default is 14 days
-    options.SlidingExpiration = true; // renewed while the person keeps using the app
+    options.ExpireTimeSpan = TimeSpan.FromDays(7);
+    options.SlidingExpiration = true;
 });
 
-// A role change must apply on the next request, not after 30 minutes
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 {
     options.ValidationInterval = TimeSpan.Zero;
 });
 
+// Behind the host's proxy: trust its "this was https" headers
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 builder.Services.AddControllersWithViews();
 
-// Our services: one instance per request
 builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<IPollService, PollService>();
 builder.Services.AddScoped<IVoteService, VoteService>();
@@ -54,10 +66,16 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
+    // Creates or updates the tables, then the roles and the admin
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+
     await DbSeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
 }
 
 #region Pipeline
+
+app.UseForwardedHeaders(); // must be first
 
 if (!app.Environment.IsDevelopment())
 {
@@ -68,8 +86,8 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
-app.UseAuthentication(); // who are you?
-app.UseAuthorization(); // are you allowed?
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapStaticAssets();
 
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}")
