@@ -119,7 +119,7 @@ namespace Voting_app.Controllers
         [Authorize]
         public async Task<IActionResult> Edit(int id)
         {
-            var (result, model) = await _polls.GetForEditAsync(id, RequiredUserId);
+            var (result, model) = await _polls.GetForEditAsync(id, RequiredUserId, IsAdmin);
 
             return result.Status switch
             {
@@ -135,7 +135,12 @@ namespace Voting_app.Controllers
         [RequestSizeLimit(25_000_000)]
         public async Task<IActionResult> Edit(EditPollViewModel model)
         {
-            var result = await _polls.UpdateAsync(model, RequiredUserId, ModelState.IsValid);
+            var result = await _polls.UpdateAsync(
+                model,
+                RequiredUserId,
+                IsAdmin,
+                ModelState.IsValid
+            );
 
             if (result.Status == ResultStatus.NotFound)
                 return NotFound();
