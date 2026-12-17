@@ -43,7 +43,7 @@
             {
                 title: '', data: 'id', width: '12%', className: 'text-end',
                 // The admin can delete ANY poll, but edit only the polls they created
-                render: display(p => pollActions(p, cfg.urls.edit, { canEdit: p.isMine, canDelete: true }))
+                render: display(p => pollActions(p, cfg.urls.edit, { canEdit: true, canDelete: true }))
             }
         ]
     });

@@ -16,8 +16,17 @@ namespace Voting_app.Services
 
         Task<ServiceResult> CreateAsync(CreatePollViewModel model, long userId, bool isAdmin);
 
-        Task<(ServiceResult Result, EditPollViewModel? Model)> GetForEditAsync(int id, long userId);
-        Task<ServiceResult> UpdateAsync(EditPollViewModel model, long userId, bool formIsValid);
+        Task<(ServiceResult Result, EditPollViewModel? Model)> GetForEditAsync(
+            int id,
+            long userId,
+            bool isAdmin
+        );
+        Task<ServiceResult> UpdateAsync(
+            EditPollViewModel model,
+            long userId,
+            bool isAdmin,
+            bool formIsValid
+        );
 
         Task<ServiceResult> DeleteAsync(int id, long userId, bool isAdmin);
     }
@@ -159,15 +168,16 @@ namespace Voting_app.Services
 
         public async Task<(ServiceResult Result, EditPollViewModel? Model)> GetForEditAsync(
             int id,
-            long userId
+            long userId,
+            bool isAdmin
         )
         {
             var poll = await _db.Polls.Include(p => p.Choices).FirstOrDefaultAsync(p => p.Id == id);
             if (poll == null)
                 return (ServiceResult.NotFound(), null);
 
-            // Ownership: you can edit only what you created
-            if (poll.CreatorId != userId)
+            // An admin can edit any poll. A user only their own.
+            if (!isAdmin && poll.CreatorId != userId)
                 return (ServiceResult.Forbidden(), null);
 
             var model = new EditPollViewModel
@@ -261,6 +271,7 @@ namespace Voting_app.Services
         public async Task<ServiceResult> UpdateAsync(
             EditPollViewModel model,
             long userId,
+            bool isAdmin,
             bool formIsValid
         )
         {
@@ -270,7 +281,7 @@ namespace Voting_app.Services
                 .FirstOrDefaultAsync(p => p.Id == model.Id);
             if (poll == null)
                 return ServiceResult.NotFound();
-            if (poll.CreatorId != userId)
+            if (!isAdmin && poll.CreatorId != userId)
                 return ServiceResult.Forbidden();
 
             if (!formIsValid)
