@@ -1777,3 +1777,221 @@ img, canvas {
     gap: .4rem;
   }
 }
+
+/* ===== 18. Phone design ===== */
+@media (max-width: 767.98px) {
+
+  /* --- Navbar: menu button on the left, logo on the right --- */
+  .site-nav .container {
+    justify-content: space-between;
+  }
+
+  .site-nav .navbar-toggler {
+    order: -1;
+    padding: .4rem .6rem;
+    border-radius: 12px;
+    background: var(--brand-soft);
+  }
+
+  .site-nav .navbar-toggler:focus {
+    box-shadow: none;
+  }
+
+  .site-nav .brand-logo {
+    order: 1;
+    margin-right: 0;
+  }
+
+  .site-nav .navbar-collapse {
+    order: 2;
+    margin-top: .75rem;
+    padding: .75rem;
+    background: var(--panel);
+    border-radius: 16px;
+  }
+
+  .site-nav .navbar-nav {
+    gap: .25rem;
+  }
+
+  .site-nav .nav-link {
+    padding: .65rem 1rem;
+  }
+
+  .site-nav .dropdown-menu {
+    box-shadow: none;
+    background: transparent;
+    padding: 0 0 0 .75rem;
+  }
+
+  /* --- Page spacing --- */
+  main.pb-3 {
+    padding-top: .25rem;
+  }
+
+  .container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  /* --- Poll cards: one per row, compact photo --- */
+  .cards-wrap .cards-table tbody {
+    gap: 1rem;
+  }
+
+  .poll-card {
+    min-height: 0;
+    border-radius: 1.25rem;
+  }
+
+  .poll-photo {
+    aspect-ratio: 16 / 8;
+  }
+
+  .poll-photo.ph span {
+    font-size: 2rem;
+  }
+
+  .poll-title {
+    font-size: 1.05rem;
+  }
+
+  .poll-options.fade-out {
+    max-height: 130px;
+  }
+
+  .poll-bottom {
+    margin-top: .75rem;
+    padding-top: .75rem;
+  }
+
+  .poll-action .btn {
+    padding: .65rem 1rem;
+    font-size: 1rem;
+  }
+
+  /* --- Dashboard --- */
+  .dash-head {
+    margin: 4px 0 14px;
+    padding: 18px;
+    border-radius: 20px;
+    background: var(--brand-gradient);
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(79, 70, 229, .25);
+  }
+
+  .dash-head h1 {
+    font-size: 1.4rem;
+  }
+
+  .dash-head .stat-chip {
+    background: rgba(255, 255, 255, .22);
+    color: #fff;
+  }
+
+  /* Number cards: 2 per row, each with its own color */
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stat-card, a.stat-link .stat-card {
+    position: relative;
+    overflow: hidden;
+    padding: 14px 14px 14px 18px;
+    border-radius: 18px;
+    box-shadow: 0 4px 16px rgba(40, 40, 90, .08);
+  }
+
+  .stat-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: var(--brand);
+  }
+
+  .stat-grid>*:nth-child(4n+2) .stat-card::before {
+    background: #10b981;
+  }
+
+  .stat-grid>*:nth-child(4n+3) .stat-card::before {
+    background: #f59e0b;
+  }
+
+  .stat-grid>*:nth-child(4n+4) .stat-card::before {
+    background: #ec4899;
+  }
+
+  .stat-value {
+    font-size: 1.7rem;
+  }
+
+  .stat-label {
+    font-size: .8rem;
+    margin-top: 2px;
+  }
+
+  /* Charts and lists: one column of rounded cards */
+  .dash-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .dash-card {
+    padding: 16px;
+    border-radius: 20px;
+    box-shadow: 0 4px 16px rgba(40, 40, 90, .08);
+  }
+
+  .dash-card-title {
+    font-size: 1rem;
+    margin-bottom: 10px;
+  }
+
+  .dash-chart {
+    height: 200px;
+  }
+
+  .dash-list li {
+    position: relative;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 22px 12px 0;
+  }
+
+  .dash-list li::after {
+    content: "\203A";
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted-light);
+    font-size: 1.4rem;
+  }
+
+  .dash-list a {
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .dash-meta {
+    font-size: .8rem;
+  }
+
+  /* --- Profile --- */
+  .profile-hero-body {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .profile-title {
+    padding-top: 0;
+  }
+}
