@@ -31,18 +31,21 @@ namespace Voting_app.Services
         private readonly ApplicationDbContext _db;
         private readonly IEmailService _email;
         private readonly ILogger<PasswordResetService> _log;
+        private readonly IPasswordLogService _passwordLog;
 
         public PasswordResetService(
             UserManager<ApplicationUser> userManager,
             ApplicationDbContext db,
             IEmailService email,
-            ILogger<PasswordResetService> log
+            ILogger<PasswordResetService> log,
+            IPasswordLogService passwordLog
         )
         {
             _userManager = userManager;
             _db = db;
             _email = email;
             _log = log;
+            _passwordLog = passwordLog;
         }
 
         private static ResetResult Fail(string message) =>
@@ -175,6 +178,8 @@ namespace Voting_app.Services
                     : string.Join(" ", result.Errors.Select(e => e.Description));
                 return Fail(message);
             }
+
+            await _passwordLog.LogAsync(user.Id, "ForgotPassword");
 
             try
             {

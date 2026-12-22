@@ -14,6 +14,7 @@ namespace Voting_app.Data
         public DbSet<Choice> Choices => Set<Choice>();
         public DbSet<Vote> Votes => Set<Vote>();
         public DbSet<PasswordResetCode> PasswordResetCodes => Set<PasswordResetCode>();
+        public DbSet<PasswordChangeLog> PasswordChangeLogs => Set<PasswordChangeLog>();
 
         protected override void OnModelCreating(ModelBuilder builder) //database Rules
         {
