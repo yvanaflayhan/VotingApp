@@ -262,6 +262,31 @@ namespace Voting_app.Migrations
                     b.ToTable("Choices");
                 });
 
+            modelBuilder.Entity("Voting_app.Models.PasswordChangeLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PasswordChangeLogs");
+                });
+
             modelBuilder.Entity("Voting_app.Models.PasswordResetCode", b =>
                 {
                     b.Property<int>("Id")
@@ -440,6 +465,17 @@ namespace Voting_app.Migrations
                         .IsRequired();
 
                     b.Navigation("Poll");
+                });
+
+            modelBuilder.Entity("Voting_app.Models.PasswordChangeLog", b =>
+                {
+                    b.HasOne("Voting_app.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Voting_app.Models.Poll", b =>

@@ -10,10 +10,12 @@ namespace Voting_app.Controllers
     public class AdminController : BaseController
     {
         private readonly IUserService _users;
+        private readonly IPasswordLogService _passwordLog;
 
-        public AdminController(IUserService users)
+        public AdminController(IUserService users, IPasswordLogService passwordLog)
         {
             _users = users;
+            _passwordLog = passwordLog;
         }
 
         #region Public actions
@@ -35,6 +37,13 @@ namespace Voting_app.Controllers
 
             return ToJson(await _users.ChangeRoleAsync(userId, role, CurrentUserId));
         }
+
+        public IActionResult PasswordChanges() => View();
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> PasswordChangesList([FromForm] DataTableRequest request) =>
+            Json(await _passwordLog.GetListAsync(request));
 
         #endregion
     }

@@ -59,6 +59,7 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Email"));
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
+builder.Services.AddScoped<IPasswordLogService, PasswordLogService>();
 
 #endregion
 

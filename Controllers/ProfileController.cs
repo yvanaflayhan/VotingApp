@@ -18,18 +18,21 @@ namespace Voting_app.Controllers
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly ApplicationDbContext _db;
         private readonly IImageService _images;
+        private readonly IPasswordLogService _passwordLog;
 
         public ProfileController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             ApplicationDbContext db,
-            IImageService images
+            IImageService images,
+            IPasswordLogService passwordLog
         )
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _db = db;
             _images = images;
+            _passwordLog = passwordLog;
         }
 
         // My profile
@@ -117,6 +120,8 @@ namespace Voting_app.Controllers
                 }
                 return View("Index", await BuildPageAsync(user));
             }
+
+            await _passwordLog.LogAsync(user.Id, "Profile");
 
             await _signInManager.RefreshSignInAsync(user);
 
